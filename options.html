@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Anki DevOps Saver – Cài đặt</title>
+  <style>
+    :root{color-scheme:light dark}
+    body{font:14px/1.5 system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px}
+    h1{font-size:20px} h2{font-size:16px;margin-top:28px;border-bottom:1px solid #8884;padding-bottom:4px}
+    label{display:block;margin:10px 0 4px;font-weight:500}
+    input[type=text],input[type=password],select{width:100%;box-sizing:border-box;padding:6px 8px;font:inherit}
+    code,pre{background:#8882;border-radius:4px;padding:1px 4px}
+    pre{padding:8px;overflow:auto}
+    button{font:inherit;padding:6px 14px;margin-top:12px;margin-right:6px;cursor:pointer}
+    .hint{color:#888;font-size:12px}
+    #status,#checkResult{white-space:pre-wrap;margin-top:8px}
+    .err{color:#cf222e}.ok{color:#1a7f37}
+  </style>
+</head>
+<body>
+  <h1>Anki DevOps Saver</h1>
+
+  <h2>1. Kết nối AnkiConnect</h2>
+  <p>Thêm origin sau vào <code>webCorsOriginList</code> trong config của AnkiConnect
+     (Anki → Tools → Add-ons → AnkiConnect → Config), rồi khởi động lại Anki:</p>
+  <pre id="origin"></pre>
+  <pre id="snippet"></pre>
+
+  <label for="ankiUrl">AnkiConnect URL</label>
+  <input type="text" id="ankiUrl">
+  <label for="deckName">Deck</label>
+  <input type="text" id="deckName">
+  <label for="modelName">Note type</label>
+  <input type="text" id="modelName">
+  <label for="frontField">Trường mặt trước</label>
+  <input type="text" id="frontField">
+  <label for="backField">Trường mặt sau</label>
+  <input type="text" id="backField">
+  <label for="baseTags">Tag mặc định (cách nhau bằng dấu cách)</label>
+  <input type="text" id="baseTags">
+  <div class="hint">Tag <code>src::tên-miền</code> được thêm tự động.</div>
+
+  <button id="check">Kiểm tra kết nối Anki</button>
+  <div id="checkResult"></div>
+
+  <h2>2. AI giải thích nghĩa (tuỳ chọn)</h2>
+  <label for="provider">Nhà cung cấp</label>
+  <select id="provider">
+    <option value="claude">Claude (Anthropic)</option>
+    <option value="deepseek">DeepSeek</option>
+  </select>
+  <div class="hint">API key lưu trong <code>chrome.storage.local</code> trên máy này, chỉ gửi tới API của nhà cung cấp đang chọn.</div>
+
+  <div id="claudeBox">
+    <label for="anthropicApiKey">Anthropic API key</label>
+    <input type="password" id="anthropicApiKey" placeholder="sk-ant-..." autocomplete="off">
+    <label for="claudeModel">Model</label>
+    <select id="claudeModel">
+      <option value="claude-opus-5-5">Claude Opus 5.5 (chính xác nhất, ~$4/$20 mỗi 1M token)</option>
+      <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (~$2/$10 mỗi 1M token)</option>
+      <option value="claude-haiku-5-5">Claude Haiku 5.5 (rẻ nhất, ~$0.10/$0.50 mỗi 1M token)</option>
+    </select>
+  </div>
+
+  <div id="deepseekBox" hidden>
+    <label for="deepseekApiKey">DeepSeek API key</label>
+    <input type="password" id="deepseekApiKey" placeholder="sk-..." autocomplete="off">
+    <label for="deepseekModel">Model</label>
+    <select id="deepseekModel">
+      <option value="deepseek-flash">deepseek-flash (rẻ, nhanh, ~$0.15–0.3/$0.6–1.2 mỗi 1M token)</option>
+      <option value="deepseek-v4-pro">deepseek-v4-pro (mạnh hơn, ~$0.66–1.32/$1.98–3.96 mỗi 1M token)</option>
+    </select>
+    <div class="hint">Giá thấp hơn ngoài giờ cao điểm. Tạo key tại platform.deepseek.com.</div>
+  </div>
+  <label><input type="checkbox" id="autoExplain"> Tự động giải thích khi mở hộp thoại</label>
+
+  <button id="save">Lưu cài đặt</button>
+  <div id="status"></div>
+
+  <script src="lib/settings.js"></script>
+  <script src="lib/anki.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
