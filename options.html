@@ -13,7 +13,9 @@
     pre{padding:8px;overflow:auto}
     button{font:inherit;padding:6px 14px;margin-top:12px;margin-right:6px;cursor:pointer}
     .hint{color:#888;font-size:12px}
-    #status,#checkResult{white-space:pre-wrap;margin-top:8px}
+    #status,#checkResult,#flushResult{white-space:pre-wrap;margin-top:8px}
+    #queueList{padding-left:20px} #queueList li{margin:6px 0}
+    #queueList button{margin:0 0 0 8px;padding:2px 8px;font-size:12px}
     .err{color:#cf222e}.ok{color:#1a7f37}
   </style>
 </head>
@@ -76,6 +78,13 @@
 
   <button id="save">Lưu cài đặt</button>
   <div id="status"></div>
+
+  <h2>3. Thẻ đang chờ (lưu lúc Anki chưa mở)</h2>
+  <p class="hint">Khi Anki tắt, thẻ được lưu tạm trên máy này. Extension tự đẩy vào Anki khi bạn lưu từ mới,
+     khi mở Chrome và cứ 2 phút một lần nếu còn thẻ chờ. Số trên icon extension là số thẻ đang chờ.</p>
+  <ul id="queueList"></ul>
+  <button id="flush">Đồng bộ ngay</button>
+  <div id="flushResult"></div>
 
   <script src="lib/settings.js"></script>
   <script src="lib/anki.js"></script>

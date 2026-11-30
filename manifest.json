@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Anki DevOps Saver",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Bôi đen thuật ngữ kỹ thuật → (tuỳ chọn) Claude/DeepSeek giải thích theo ngữ cảnh → lưu thẻ vào Anki qua AnkiConnect.",
-  "permissions": ["contextMenus", "storage", "scripting", "activeTab"],
+  "permissions": ["contextMenus", "storage", "scripting", "activeTab", "alarms"],
   "host_permissions": [
     "http://127.0.0.1:8765/*",
     "http://localhost:8765/*",
@@ -19,7 +19,7 @@
   },
   "commands": {
     "save-to-anki": {
-      "suggested_key": { "default": "Alt+Shift+A" },
+      "suggested_key": { "default": "Alt+Shift+T" },
       "description": "Lưu từ đang bôi đen vào Anki"
     }
   }

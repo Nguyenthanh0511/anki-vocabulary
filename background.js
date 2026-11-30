@@ -1,6 +1,9 @@
-importScripts("lib/settings.js", "lib/anki.js", "lib/prompt.js", "lib/claude.js", "lib/deepseek.js");
+importScripts(
+  "lib/settings.js", "lib/anki.js", "lib/queue.js", "lib/prompt.js", "lib/claude.js", "lib/deepseek.js"
+);
 
 const MENU_ID = "save-to-anki";
+const FLUSH_ALARM = "flush-queue";
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
@@ -8,6 +11,23 @@ chrome.runtime.onInstalled.addListener(() => {
     title: "Lưu vào Anki: \"%s\"",
     contexts: ["selection"]
   });
+  startQueueWatcher();
+});
+
+chrome.runtime.onStartup.addListener(startQueueWatcher);
+
+// Retry queued cards every 2 minutes; only touches AnkiConnect when something is waiting.
+function startQueueWatcher() {
+  chrome.alarms.create(FLUSH_ALARM, { periodInMinutes: 2 });
+  getQueue().then((q) => {
+    updateQueueBadge(q.length);
+    if (q.length) flushQueue().catch(() => {});
+  });
+}
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name !== FLUSH_ALARM) return;
+  if ((await getQueue()).length) await flushQueue().catch(() => {});
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
@@ -48,7 +68,13 @@ async function openDialog(tabId, frameId, selectionText) {
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  const handlers = { explain: handleExplain, save: handleSave };
+  const handlers = {
+    explain: handleExplain,
+    save: handleSave,
+    "queue-list": () => getQueue(),
+    "queue-flush": () => flushQueue(),
+    "queue-remove": ({ id }) => removeQueuedNote(id)
+  };
   const handler = handlers[msg?.type];
   if (!handler) return false;
   handler(msg)
@@ -65,15 +91,29 @@ async function handleExplain({ term, sentence }) {
   return explainWithClaude({ apiKey: s.anthropicApiKey, model: s.claudeModel, term, sentence });
 }
 
-async function handleSave({ term, note, sentence, url, title }) {
+async function handleSave(input) {
   const s = await loadSettings();
+  try {
+    const noteId = await addCardToAnki(s, input);
+    // Anki is up: push anything saved while it was closed (not awaited, the dialog need not wait).
+    flushQueue().catch(() => {});
+    return { noteId, deckName: s.deckName };
+  } catch (e) {
+    if (e.code !== ANKI_UNREACHABLE) throw e;
+    const pending = await enqueueNote(input);
+    return { queued: true, pending };
+  }
+}
+
+// Also used by flushQueue (lib/queue.js).
+async function addCardToAnki(s, { term, note, sentence, url, title }) {
   await ankiInvoke(s.ankiUrl, "createDeck", { deck: s.deckName });
 
   const tags = s.baseTags.split(/[\s,]+/).filter(Boolean);
   const host = hostTag(url);
   if (host) tags.push(`src::${host}`);
 
-  const noteId = await ankiInvoke(s.ankiUrl, "addNote", {
+  return ankiInvoke(s.ankiUrl, "addNote", {
     note: {
       deckName: s.deckName,
       modelName: s.modelName,
@@ -85,7 +125,6 @@ async function handleSave({ term, note, sentence, url, title }) {
       options: { allowDuplicate: false, duplicateScope: "deck" }
     }
   });
-  return { noteId, deckName: s.deckName };
 }
 
 function hostTag(url) {

@@ -5,7 +5,7 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 
 ## Cách dùng
 
-1. Bôi đen thuật ngữ, chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+A**.
+1. Bôi đen thuật ngữ, chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+T**.
 2. Hộp thoại hiện ra với thuật ngữ và câu ngữ cảnh. Nhập nghĩa (có thể bỏ trống), hoặc bấm **✨ Giải thích** để AI (Claude hoặc DeepSeek) điền nghĩa theo ngữ cảnh.
 3. Bấm **Lưu** (hoặc Ctrl+Enter). `Esc` để huỷ.
 
@@ -14,6 +14,8 @@ Thẻ tạo trong deck `DevOps Vocab`:
 - **Mặt trước:** thuật ngữ.
 - **Mặt sau:** ghi chú/nghĩa, câu ngữ cảnh (thuật ngữ được in đậm), link nguồn.
 - **Tag:** `devops` và `src::<tên miền>`, ví dụ `src::kubernetes.io`.
+
+**Anki đang tắt vẫn lưu được.** Nếu Anki chưa mở, thẻ được lưu tạm vào hàng đợi trên máy (số trên icon extension là số thẻ đang chờ). Extension tự đẩy các thẻ này vào Anki khi bạn lưu từ tiếp theo lúc Anki đang mở, khi Chrome khởi động, và cứ 2 phút một lần nếu còn thẻ chờ. Trang Options có danh sách thẻ chờ, nút **Đồng bộ ngay** và nút xoá từng thẻ. Thẻ đã có sẵn trong deck sẽ bị bỏ qua khi đồng bộ.
 
 > Hướng dẫn có ảnh chụp: [docs/huong-dan-su-dung.html](docs/huong-dan-su-dung.html) (mở bằng trình duyệt).
 
@@ -75,12 +77,13 @@ Trên trang Options, chọn nhà cung cấp, dán API key, rồi bấm **Lưu c�
 ## Cấu trúc
 
 ```
-manifest.json     # MV3, context menu, phím tắt Alt+Shift+A
+manifest.json     # MV3, context menu, phím tắt Alt+Shift+T
 background.js     # service worker: mở hộp thoại, gọi AnkiConnect / AI
 content.js        # inject khi cần: lấy selection + câu ngữ cảnh, hiển thị hộp thoại
 options.html/js   # cài đặt, hiển thị origin cho CORS, kiểm tra note type
 lib/settings.js   # giá trị mặc định
 lib/anki.js       # client AnkiConnect (API v6)
+lib/queue.js      # hàng đợi offline khi Anki chưa mở
 lib/prompt.js     # prompt giải thích dùng chung
 lib/claude.js     # gọi Claude Messages API
 lib/deepseek.js   # gọi DeepSeek Chat Completions API
@@ -101,10 +104,15 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Lấy câu ngữ cảnh trên kubernetes.io | Đạt | Lấy đúng câu chứa từ được bôi đen, kể cả câu có "e.g." |
 | Hộp thoại: hiển thị, Giải thích, Lưu, giao diện tối | Đạt | Code hộp thoại thật, chạy trong tab web thường. |
 | Trang Options | Đạt | Đổi nhà cung cấp thì đổi ô nhập tương ứng. |
-| Menu chuột phải, phím tắt Alt+Shift+A | Chưa test | Trình duyệt tự động không bấm được menu hệ thống và phím tắt extension. |
+| Menu chuột phải, phím tắt (lúc test là Alt+Shift+A) | Chưa test | Trình duyệt tự động không bấm được menu hệ thống và phím tắt extension. |
 | Lưu thẻ thật vào Anki | Chưa test | Máy test không có Anki; bước Lưu dùng phản hồi giả lập. |
 
 ## Lịch sử thay đổi
+
+- **0.4.0**
+  - Hàng đợi offline: Anki tắt thì thẻ được lưu tạm và tự đẩy vào Anki sau (khi lưu từ mới, khi Chrome khởi động, mỗi 2 phút). Badge trên icon hiện số thẻ chờ. Trang Options có danh sách thẻ chờ và nút **Đồng bộ ngay**.
+  - Thêm quyền `alarms` (dùng cho việc thử lại định kỳ).
+  - Đổi phím tắt mặc định từ Alt+Shift+A sang **Alt+Shift+T**. Bản đã cài sẵn giữ phím cũ: đổi tay tại `chrome://extensions/shortcuts`.
 
 - **0.3.1**
   - Ô nghĩa trong hộp thoại tự giãn cao vừa với câu giải thích của AI.

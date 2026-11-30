@@ -133,7 +133,13 @@
         url: location.href,
         title: document.title
       });
-      if (res?.ok) {
+      if (res?.ok && res.result.queued) {
+        setStatus(
+          `Anki chưa mở: đã lưu tạm (${res.result.pending} thẻ đang chờ). Thẻ sẽ tự vào Anki khi Anki mở.`,
+          "ok"
+        );
+        setTimeout(close, 2500);
+      } else if (res?.ok) {
         setStatus(`Đã lưu vào deck "${res.result.deckName}" ✓`, "ok");
         setTimeout(close, 1200);
       } else {
