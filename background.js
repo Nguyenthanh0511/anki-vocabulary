@@ -73,7 +73,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     save: handleSave,
     "queue-list": () => getQueue(),
     "queue-flush": () => flushQueue(),
-    "queue-remove": ({ id }) => removeQueuedNote(id)
+    "queue-remove": ({ id }) => removeQueuedNote(id),
+    "anki-status": handleAnkiStatus,
+    undo: handleUndo
   };
   const handler = handlers[msg?.type];
   if (!handler) return false;
@@ -100,9 +102,28 @@ async function handleSave(input) {
     return { noteId, deckName: s.deckName };
   } catch (e) {
     if (e.code !== ANKI_UNREACHABLE) throw e;
-    const pending = await enqueueNote(input);
-    return { queued: true, pending };
+    const { pending, id } = await enqueueNote(input);
+    return { queued: true, pending, queueId: id };
   }
+}
+
+// For the status chip in the dialog: is AnkiConnect reachable, and how many cards wait.
+async function handleAnkiStatus() {
+  const s = await loadSettings();
+  const pending = (await getQueue()).length;
+  try {
+    await ankiInvoke(s.ankiUrl, "version");
+    return { ready: true, pending };
+  } catch (e) {
+    return { ready: false, offline: e.code === ANKI_UNREACHABLE, error: e.message, pending };
+  }
+}
+
+// "Hoàn tác" in the dialog: delete the note just added, or drop it from the queue.
+async function handleUndo({ noteId, queueId }) {
+  if (queueId) return removeQueuedNote(queueId);
+  const s = await loadSettings();
+  return ankiInvoke(s.ankiUrl, "deleteNotes", { notes: [noteId] });
 }
 
 // Also used by flushQueue (lib/queue.js).

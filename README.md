@@ -6,8 +6,9 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 ## Cách dùng
 
 1. Bôi đen thuật ngữ, chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+T**.
-2. Hộp thoại hiện ra với thuật ngữ và câu ngữ cảnh. Nhập nghĩa (có thể bỏ trống), hoặc bấm **✨ Giải thích** để AI (Claude hoặc DeepSeek) điền nghĩa theo ngữ cảnh.
-3. Bấm **Lưu** (hoặc Ctrl+Enter). `Esc` để huỷ.
+2. Hộp thoại nhỏ hiện ngay dưới chữ vừa bôi đen: thuật ngữ, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nhập nghĩa (có thể bỏ trống), hoặc bấm **✨ AI** trong góc ô nghĩa để AI (Claude hoặc DeepSeek) điền nghĩa theo ngữ cảnh. Nút AI chỉ hiện khi đã nhập API key.
+3. Bấm **Lưu vào Anki** (hoặc Ctrl+Enter). `Esc` hoặc ✕ để đóng.
+4. Hộp thoại thu thành thông báo nhỏ, tự tắt sau 4 giây. Bấm **Hoàn tác** nếu lưu nhầm (xoá thẻ khỏi Anki, hoặc khỏi hàng đợi nếu Anki đang tắt).
 
 Thẻ tạo trong deck `DevOps Vocab`:
 
@@ -96,7 +97,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - Không chạy trên `chrome://`, Chrome Web Store hay trình xem PDF tích hợp (Chrome chặn inject script ở đó).
 - Thẻ trùng thuật ngữ trong cùng deck sẽ bị AnkiConnect từ chối ("duplicate").
 
-## Kết quả test (30/11/2026)
+## Kết quả test (30/11 – 01/12/2026)
 
 | Hạng mục | Kết quả | Ghi chú |
 |---|---|---|
@@ -104,10 +105,29 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Lấy câu ngữ cảnh trên kubernetes.io | Đạt | Lấy đúng câu chứa từ được bôi đen, kể cả câu có "e.g." |
 | Hộp thoại: hiển thị, Giải thích, Lưu, giao diện tối | Đạt | Code hộp thoại thật, chạy trong tab web thường. |
 | Trang Options | Đạt | Đổi nhà cung cấp thì đổi ô nhập tương ứng. |
-| Menu chuột phải, phím tắt (lúc test là Alt+Shift+A) | Chưa test | Trình duyệt tự động không bấm được menu hệ thống và phím tắt extension. |
-| Lưu thẻ thật vào Anki | Chưa test | Máy test không có Anki; bước Lưu dùng phản hồi giả lập. |
+| Menu chuột phải, phím tắt Alt+Shift+T | Đạt (01/12) | Thử tay trên Chrome thật. |
+| Lưu thẻ thật vào Anki | Đạt (01/12) | Anki + AnkiConnect + CORS thật trên Windows. Deck `DevOps Vocab` nhận thẻ với tag `devops`, `src::<tên miền>`. |
+| Hàng đợi offline (0.4.0) | Đạt (01/12) | Thử tay: tắt Anki → lưu từ → hộp thoại báo "đã lưu tạm", icon hiện `1`. Mở Anki → **Đồng bộ ngay** → thẻ vào deck, số trên icon biến mất. |
+
+## Việc cần làm
+
+- [ ] Tích hợp giọng đọc từ vựng bằng **OpenAI TTS** (cloud):
+  - Trang Options: ô OpenAI API key, chọn model (`gpt-4o-mini-tts` / `tts-1`) và giọng đọc.
+  - Hộp thoại: nút 🔊 gọi OpenAI TTS và phát ngay.
+  - Thẻ Anki: lưu file mp3 qua `storeMediaFile` của AnkiConnect, chèn `[sound:...]` vào mặt sau. Lưu tạm âm thanh cùng thẻ khi Anki tắt (hàng đợi offline).
+  - Thêm `https://api.openai.com/*` vào `host_permissions`. Cache âm thanh theo từ để không gọi lại API.
+
+### Đã làm
+
+- [x] Hộp thoại lưu từ gọn và thân thiện hơn (0.5.0).
+- [x] Thử phím tắt Alt+Shift+T và menu chuột phải.
+- [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.5.0**
+  - Hộp thoại mới gọn hơn: hiện cạnh chữ được bôi đen, chip trạng thái Anki, câu ngữ cảnh một dòng có in đậm thuật ngữ, nút ✨ AI trong ô nghĩa, ô nghĩa tự giãn, một nút chính **Lưu vào Anki**, bỏ nút Huỷ (dùng ✕ / Esc).
+  - Lưu xong hiện thông báo nhỏ có **Hoàn tác** (xoá thẻ vừa lưu hoặc bỏ khỏi hàng đợi).
 
 - **0.4.0**
   - Hàng đợi offline: Anki tắt thì thẻ được lưu tạm và tự đẩy vào Anki sau (khi lưu từ mới, khi Chrome khởi động, mỗi 2 phút). Badge trên icon hiện số thẻ chờ. Trang Options có danh sách thẻ chờ và nút **Đồng bộ ngay**.
