@@ -48,16 +48,21 @@ async function openDialog(tabId, frameId, selectionText) {
   try {
     await chrome.scripting.executeScript({
       target: { tabId, frameIds: [frameId] },
-      files: ["content.js"]
+      files: ["lib/dialog-ui.js", "content.js"]
     });
     const settings = await loadSettings();
+    const ui = uiSettings(settings);
+    if (ui.rememberPosition) {
+      ui.position = (await chrome.storage.local.get("popupPosition")).popupPosition || null;
+    }
     await chrome.tabs.sendMessage(
       tabId,
       {
         type: "open-dialog",
         selectionText,
         autoExplain: settings.autoExplain && !!activeApiKey(settings),
-        canExplain: !!activeApiKey(settings)
+        canExplain: !!activeApiKey(settings),
+        ui
       },
       { frameId }
     );
@@ -87,10 +92,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
 async function handleExplain({ term, sentence }) {
   const s = await loadSettings();
-  if (s.provider === "deepseek") {
-    return explainWithDeepSeek({ apiKey: s.deepseekApiKey, model: s.deepseekModel, term, sentence });
-  }
-  return explainWithClaude({ apiKey: s.anthropicApiKey, model: s.claudeModel, term, sentence });
+  const text =
+    s.provider === "deepseek"
+      ? await explainWithDeepSeek({ apiKey: s.deepseekApiKey, model: s.deepseekModel, term, sentence })
+      : await explainWithClaude({ apiKey: s.anthropicApiKey, model: s.claudeModel, term, sentence });
+  return splitExample(text); // { meaning, example }
 }
 
 async function handleSave(input) {
@@ -127,7 +133,7 @@ async function handleUndo({ noteId, queueId }) {
 }
 
 // Also used by flushQueue (lib/queue.js).
-async function addCardToAnki(s, { term, note, sentence, url, title }) {
+async function addCardToAnki(s, { term, note, example, sentence, url, title }) {
   await ankiInvoke(s.ankiUrl, "createDeck", { deck: s.deckName });
 
   const tags = s.baseTags.split(/[\s,]+/).filter(Boolean);
@@ -140,7 +146,7 @@ async function addCardToAnki(s, { term, note, sentence, url, title }) {
       modelName: s.modelName,
       fields: {
         [s.frontField]: escapeHtml(term),
-        [s.backField]: buildBack({ term, note, sentence, url, title })
+        [s.backField]: buildBack({ term, note, example, sentence, url, title })
       },
       tags,
       options: { allowDuplicate: false, duplicateScope: "deck" }
@@ -156,9 +162,12 @@ function hostTag(url) {
   }
 }
 
-function buildBack({ term, note, sentence, url, title }) {
+function buildBack({ term, note, example, sentence, url, title }) {
   const parts = [];
   if (note?.trim()) parts.push(escapeHtml(note.trim()).replace(/\n/g, "<br>"));
+  if (example?.trim()) {
+    parts.push(`Ví dụ: ${boldTerm(escapeHtml(example.trim()), escapeHtml(term)).replace(/\n/g, "<br>")}`);
+  }
   if (sentence?.trim()) parts.push(`<i>${boldTerm(escapeHtml(sentence.trim()), escapeHtml(term))}</i>`);
   if (url) {
     parts.push(

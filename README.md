@@ -6,17 +6,17 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 ## Cách dùng
 
 1. Bôi đen thuật ngữ, chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+T**.
-2. Hộp thoại nhỏ hiện ngay dưới chữ vừa bôi đen: thuật ngữ, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nhập nghĩa (có thể bỏ trống), hoặc bấm **✨ AI** trong góc ô nghĩa để AI (Claude hoặc DeepSeek) điền nghĩa theo ngữ cảnh. Nút AI chỉ hiện khi đã nhập API key.
-3. Bấm **Lưu vào Anki** (hoặc Ctrl+Enter). `Esc` hoặc ✕ để đóng.
+2. Hộp thoại nhỏ hiện ngay dưới chữ vừa bôi đen: thuật ngữ, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nhập nghĩa và một câu **ví dụ** (đều có thể bỏ trống), hoặc bấm **✨ AI** trong góc ô nghĩa để AI (Claude hoặc DeepSeek) điền nghĩa theo ngữ cảnh và đặt một câu ví dụ tiếng Anh kèm bản dịch. Nếu bạn đã gõ ví dụ, AI không ghi đè. Nút AI chỉ hiện khi đã nhập API key.
+3. Bấm **Lưu vào Anki** (hoặc Ctrl+Enter). `Esc` hoặc ✕ để đóng. Hộp thoại che mất chữ? Giữ chuột trái ở tiêu đề hoặc chỗ trống bất kỳ (không phải ô nhập, nút bấm) rồi kéo sang chỗ khác.
 4. Hộp thoại thu thành thông báo nhỏ, tự tắt sau 4 giây. Bấm **Hoàn tác** nếu lưu nhầm (xoá thẻ khỏi Anki, hoặc khỏi hàng đợi nếu Anki đang tắt).
 
 Thẻ tạo trong deck `DevOps Vocab`:
 
 - **Mặt trước:** thuật ngữ.
-- **Mặt sau:** ghi chú/nghĩa, câu ngữ cảnh (thuật ngữ được in đậm), link nguồn.
+- **Mặt sau:** ghi chú/nghĩa, câu ví dụ, câu ngữ cảnh (thuật ngữ được in đậm ở cả hai câu), link nguồn.
 - **Tag:** `devops` và `src::<tên miền>`, ví dụ `src::kubernetes.io`.
 
-**Anki đang tắt vẫn lưu được.** Nếu Anki chưa mở, thẻ được lưu tạm vào hàng đợi trên máy (số trên icon extension là số thẻ đang chờ). Extension tự đẩy các thẻ này vào Anki khi bạn lưu từ tiếp theo lúc Anki đang mở, khi Chrome khởi động, và cứ 2 phút một lần nếu còn thẻ chờ. Trang Options có danh sách thẻ chờ, nút **Đồng bộ ngay** và nút xoá từng thẻ. Thẻ đã có sẵn trong deck sẽ bị bỏ qua khi đồng bộ.
+**Anki đang tắt vẫn lưu được.** Nếu Anki chưa mở, thẻ được lưu tạm vào hàng đợi trên máy (số trên icon extension là số thẻ đang chờ). Extension tự đẩy các thẻ này vào Anki khi bạn lưu từ tiếp theo lúc Anki đang mở, khi Chrome khởi động, và cứ 2 phút một lần nếu còn thẻ chờ. Danh mục **Hàng đợi** trong trang Options có danh sách thẻ chờ, nút **Đồng bộ ngay** và nút xoá từng thẻ. Thẻ đã có sẵn trong deck sẽ bị bỏ qua khi đồng bộ.
 
 > Hướng dẫn có ảnh chụp: [docs/huong-dan-su-dung.html](docs/huong-dan-su-dung.html) (mở bằng trình duyệt).
 
@@ -24,9 +24,9 @@ Thẻ tạo trong deck `DevOps Vocab`:
 
 1. **Cài AnkiConnect:** trong Anki, Tools → Add-ons → Get Add-ons, nhập mã `2055492159`, rồi khởi động lại Anki.
 2. **Load extension:** xem [Cài extension vào Chrome](#cài-extension-vào-chrome) bên dưới.
-3. **Cho phép CORS (hay quên nhất):** bấm vào icon extension để mở trang Options. Copy origin `chrome-extension://...` hiển thị ở đó, thêm vào `webCorsOriginList` trong config AnkiConnect, rồi **restart Anki**. Thiếu bước này bạn sẽ gặp lỗi HTTP 403.
+3. **Cho phép CORS (hay quên nhất):** bấm vào icon extension để mở trang Options (danh mục **Kết nối**). Copy origin `chrome-extension://...` hiển thị ở đó, thêm vào `webCorsOriginList` trong config AnkiConnect, rồi **restart Anki**. Thiếu bước này bạn sẽ gặp lỗi HTTP 403.
 
-Bấm **Kiểm tra kết nối Anki** trên trang Options. Nếu Anki để giao diện tiếng Việt, tên note type và tên trường có thể khác `Basic / Front / Back`. Trang Options sẽ liệt kê các note type và trường đang có để bạn sửa cho khớp.
+Bấm **Kiểm tra kết nối Anki** ở danh mục **Kết nối**. Nếu Anki để giao diện tiếng Việt, tên note type và tên trường có thể khác `Basic / Front / Back`. Kết quả kiểm tra sẽ liệt kê các note type và trường đang có để bạn sửa cho khớp ở danh mục **Thẻ Anki**.
 
 ### Cài extension vào Chrome
 
@@ -63,9 +63,39 @@ Lưu ý:
 - Sửa note type, xoá deck hay chạy Check Database có thể buộc **đồng bộ toàn bộ một chiều**, làm mất thay đổi chưa Sync ở máy kia. Vì vậy hãy làm các việc này trên một máy và Sync xong rồi mới mở máy còn lại.
 - Lưu cùng một từ trên hai máy trước khi Sync sẽ tạo thẻ trùng. Khi đó xoá bớt một thẻ.
 
+## Trang Options (cài đặt)
+
+Bấm icon extension (hoặc chuột phải icon → **Tùy chọn**) để mở. Menu bên trái chia theo danh mục:
+
+| Danh mục | Nội dung |
+|---|---|
+| 🔌 Kết nối | Origin cho CORS, AnkiConnect URL, nút Kiểm tra kết nối |
+| 🗂 Thẻ Anki | Deck, note type, tên trường mặt trước/sau, tag mặc định |
+| ✨ AI | Nhà cung cấp, API key, model, tự động giải thích |
+| 🎨 Giao diện | Kích thước, cỡ chữ, sáng/tối, nhớ vị trí, xem trước |
+| ⏱ Hàng đợi | Thẻ lưu lúc Anki tắt, Đồng bộ ngay (số bên cạnh là số thẻ chờ) |
+| ℹ️ Giới thiệu | Phiên bản, phím tắt hiện tại, link hướng dẫn |
+
+Thanh dưới cùng có **một nút Lưu cài đặt chung** (hoặc Ctrl+S) và nút **Hoàn tác thay đổi**. Danh mục nào có thay đổi chưa lưu sẽ có dấu ● trên menu. Đóng trang khi chưa lưu, trình duyệt sẽ hỏi lại.
+
+## Giao diện hộp thoại
+
+Trang Options, danh mục **Giao diện**, chỉnh bằng thanh trượt và có hộp thoại mẫu xem trước ngay bên dưới:
+
+| Tuỳ chọn | Mặc định | Khoảng |
+|---|---|---|
+| Chiều rộng hộp thoại | 340px | 280–600px |
+| Cỡ chữ | 14px | 12–20px |
+| Chiều cao tối đa ô nghĩa / ô ví dụ | 220px / 120px | 100–500px / 60–300px |
+| Thông báo "Đã lưu" tự tắt sau | 4 giây | 2–15 giây |
+| Giao diện | Tự động theo hệ thống | Tự động / Sáng / Tối |
+| Nhớ vị trí đã kéo | tắt | Bật thì hộp thoại mở lại đúng chỗ kéo lần trước. Nút **Đặt lại vị trí** để quay về mở cạnh chữ bôi đen. |
+
+Bấm **Lưu cài đặt**, lần mở hộp thoại tiếp theo sẽ dùng giao diện mới. **Khôi phục mặc định** đưa mọi giá trị về như bảng trên (vẫn cần bấm Lưu).
+
 ## Giải thích nghĩa bằng AI (tuỳ chọn)
 
-Trên trang Options, chọn nhà cung cấp, dán API key, rồi bấm **Lưu cài đặt**. Extension gửi thuật ngữ và câu ngữ cảnh đi, nhận về nghĩa tiếng Việt đúng ngữ cảnh DevOps. Các từ như *pod*, *ingress*, *taint* được giữ nguyên thay vì dịch máy móc.
+Trong trang Options, danh mục **AI**: chọn nhà cung cấp, dán API key, rồi bấm **Lưu cài đặt**. Extension gửi thuật ngữ và câu ngữ cảnh đi, nhận về nghĩa tiếng Việt đúng ngữ cảnh DevOps. Các từ như *pod*, *ingress*, *taint* được giữ nguyên thay vì dịch máy móc.
 
 | Nhà cung cấp | Model | Ghi chú |
 |---|---|---|
@@ -81,8 +111,13 @@ Trên trang Options, chọn nhà cung cấp, dán API key, rồi bấm **Lưu c�
 manifest.json     # MV3, context menu, phím tắt Alt+Shift+T
 background.js     # service worker: mở hộp thoại, gọi AnkiConnect / AI
 content.js        # inject khi cần: lấy selection + câu ngữ cảnh, hiển thị hộp thoại
-options.html/js   # cài đặt, hiển thị origin cho CORS, kiểm tra note type
-lib/settings.js   # giá trị mặc định
+options.html      # trang cài đặt: menu danh mục + thanh Lưu
+options/          # code trang cài đặt, mỗi danh mục một file
+  core.js         #   gắn ô [data-setting], theo dõi thay đổi, Lưu, chuyển danh mục
+  connection.js ai.js appearance.js queue.js about.js
+  main.js         #   điểm vào
+lib/settings.js   # giá trị mặc định, giới hạn của các tuỳ chọn giao diện
+lib/dialog-ui.js  # CSS + markup hộp thoại, dùng chung cho trang web và bản xem trước ở Options
 lib/anki.js       # client AnkiConnect (API v6)
 lib/queue.js      # hàng đợi offline khi Anki chưa mở
 lib/prompt.js     # prompt giải thích dùng chung
@@ -105,12 +140,14 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Lấy câu ngữ cảnh trên kubernetes.io | Đạt | Lấy đúng câu chứa từ được bôi đen, kể cả câu có "e.g." |
 | Hộp thoại: hiển thị, Giải thích, Lưu, giao diện tối | Đạt | Code hộp thoại thật, chạy trong tab web thường. |
 | Trang Options | Đạt | Đổi nhà cung cấp thì đổi ô nhập tương ứng. |
+| Trang Options theo danh mục (0.8.0) | Đạt (02/12, Chrome headless, API giả lập) | Đủ 6 danh mục, chấm ● khi chưa lưu, Lưu ghi đủ cài đặt, Hoàn tác, giao diện hẹp. Chưa thử trên extension thật. |
 | Menu chuột phải, phím tắt Alt+Shift+T | Đạt (01/12) | Thử tay trên Chrome thật. |
 | Lưu thẻ thật vào Anki | Đạt (01/12) | Anki + AnkiConnect + CORS thật trên Windows. Deck `DevOps Vocab` nhận thẻ với tag `devops`, `src::<tên miền>`. |
 | Hàng đợi offline (0.4.0) | Đạt (01/12) | Thử tay: tắt Anki → lưu từ → hộp thoại báo "đã lưu tạm", icon hiện `1`. Mở Anki → **Đồng bộ ngay** → thẻ vào deck, số trên icon biến mất. |
 
 ## Việc cần làm
 
+- [ ] Cập nhật ảnh chụp trang Options trong `docs/huong-dan-su-dung.html` theo bố cục danh mục (0.8.0).
 - [ ] Tích hợp giọng đọc từ vựng bằng **OpenAI TTS** (cloud):
   - Trang Options: ô OpenAI API key, chọn model (`gpt-4o-mini-tts` / `tts-1`) và giọng đọc.
   - Hộp thoại: nút 🔊 gọi OpenAI TTS và phát ngay.
@@ -119,11 +156,30 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ### Đã làm
 
+- [x] Tổ chức lại trang Options theo danh mục, một nút Lưu chung (0.8.0).
+- [x] Chỉnh giao diện hộp thoại trong trang Options: chiều rộng, cỡ chữ, chiều cao ô, sáng/tối, thời gian thông báo, nhớ vị trí đã kéo, có xem trước (0.7.0).
+- [x] Kéo thả hộp thoại sang chỗ khác bằng chuột trái (0.6.0).
+- [x] Thêm ô **Ví dụ** trong hộp thoại, AI tự đặt câu ví dụ (0.6.0).
 - [x] Hộp thoại lưu từ gọn và thân thiện hơn (0.5.0).
 - [x] Thử phím tắt Alt+Shift+T và menu chuột phải.
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.8.0**
+  - Trang Options chia theo danh mục với menu bên trái (Kết nối, Thẻ Anki, AI, Giao diện, Hàng đợi, Giới thiệu). Màn hình hẹp thì menu thành hàng tab.
+  - Một nút **Lưu cài đặt** chung ở thanh dưới cùng (Ctrl+S), có **Hoàn tác thay đổi**, dấu ● ở danh mục chưa lưu, hỏi lại khi đóng trang lúc chưa lưu.
+  - Danh mục mới **Giới thiệu**: phiên bản, phím tắt hiện tại, nút mở trang đổi phím tắt.
+  - **Khôi phục mặc định** (Giao diện) không tự lưu nữa, cần bấm Lưu.
+  - Code trang cài đặt tách thành `options/*.js` (ES module). Ô cài đặt khai báo bằng `data-setting` nên thêm cài đặt mới chỉ cần một dòng HTML.
+
+- **0.7.0**
+  - Trang Options có mục mới **Giao diện hộp thoại**: chiều rộng, cỡ chữ, chiều cao tối đa ô nghĩa/ô ví dụ, giao diện Sáng/Tối/Tự động, thời gian thông báo tự tắt, nhớ vị trí đã kéo (có nút Đặt lại vị trí). Kéo thanh trượt là thấy ngay ở hộp thoại mẫu, có nút Khôi phục mặc định.
+  - CSS và markup hộp thoại tách ra `lib/dialog-ui.js`, dùng chung cho trang web và bản xem trước.
+
+- **0.6.0**
+  - Kéo thả hộp thoại: giữ chuột trái ở tiêu đề hoặc chỗ trống rồi kéo. Đã kéo thì thông báo sau khi lưu hiện tại chỗ mới.
+  - Hộp thoại có thêm ô **Ví dụ** dưới ô nghĩa. Nút ✨ AI điền cả câu ví dụ (tiếng Anh, kèm bản dịch). Câu ví dụ được lưu thành một mục riêng ở mặt sau thẻ, thuật ngữ được in đậm, và cũng được giữ lại trong hàng đợi offline.
 
 - **0.5.0**
   - Hộp thoại mới gọn hơn: hiện cạnh chữ được bôi đen, chip trạng thái Anki, câu ngữ cảnh một dòng có in đậm thuật ngữ, nút ✨ AI trong ô nghĩa, ô nghĩa tự giãn, một nút chính **Lưu vào Anki**, bỏ nút Huỷ (dùng ✕ / Esc).

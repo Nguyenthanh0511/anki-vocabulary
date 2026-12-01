@@ -2,92 +2,228 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Anki DevOps Saver – Cài đặt</title>
   <style>
-    :root{color-scheme:light dark}
-    body{font:14px/1.5 system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px}
-    h1{font-size:20px} h2{font-size:16px;margin-top:28px;border-bottom:1px solid #8884;padding-bottom:4px}
-    label{display:block;margin:10px 0 4px;font-weight:500}
-    input[type=text],input[type=password],select{width:100%;box-sizing:border-box;padding:6px 8px;font:inherit}
-    code,pre{background:#8882;border-radius:4px;padding:1px 4px}
-    pre{padding:8px;overflow:auto}
-    button{font:inherit;padding:6px 14px;margin-top:12px;margin-right:6px;cursor:pointer}
-    .hint{color:#888;font-size:12px}
-    #status,#checkResult,#flushResult{white-space:pre-wrap;margin-top:8px}
+    :root{
+      color-scheme:light dark;
+      --bg:#fff;--fg:#1f2328;--muted:#6e7781;--line:#d0d7de;--soft:#f6f8fa;
+      --accent:#1f6feb;--accent-soft:#ddf4ff;--ok:#1a7f37;--err:#cf222e;--warn:#9a6700;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{--bg:#0d1117;--fg:#e6edf3;--muted:#8b949e;--line:#30363d;--soft:#161b22;
+        --accent:#4493f8;--accent-soft:#132339;--ok:#3fb950;--err:#ff7b72;--warn:#d29922}
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+    .layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:32px;max-width:960px;margin:0 auto;
+      padding:24px 16px 96px}
+    /* ---- menu ---- */
+    nav{position:sticky;top:24px;align-self:start}
+    nav .brand{font-weight:600;font-size:15px;margin:0 0 14px 10px}
+    nav a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;color:inherit;text-decoration:none;
+      white-space:nowrap}
+    nav a:hover{background:var(--soft)}
+    nav a[aria-current=page]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+    nav .label{flex:1}
+    nav .count{font-size:11px;padding:0 7px;border-radius:999px;background:#d4a72c;color:#fff;font-weight:600}
+    nav .count:empty,nav .dirty[hidden]{display:none}
+    nav .dirty{color:var(--warn);font-size:10px}
+    /* ---- content ---- */
+    h1{font-size:20px;margin:0 0 4px}
+    section > .lead{color:var(--muted);margin:0 0 16px}
+    h3{font-size:14px;margin:22px 0 6px}
+    label{display:block;margin:12px 0 4px;font-weight:500}
+    label.check{font-weight:400;display:flex;gap:8px;align-items:center}
+    input[type=text],input[type=password],select{width:100%;padding:6px 8px;font:inherit;color:inherit;
+      background:var(--bg);border:1px solid var(--line);border-radius:6px}
+    code,pre{background:var(--soft);border-radius:4px;padding:1px 4px}
+    pre{padding:8px;overflow:auto;margin:6px 0}
+    button{font:inherit;padding:6px 14px;margin-top:12px;margin-right:6px;cursor:pointer;border-radius:6px;
+      border:1px solid var(--line);background:var(--soft);color:inherit}
+    button:disabled{opacity:.55;cursor:default}
+    button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .hint{color:var(--muted);font-size:12px}
+    .result{white-space:pre-wrap;margin-top:8px}
+    .err{color:var(--err)}.ok{color:var(--ok)}
+    /* appearance */
+    .ui-grid{display:grid;grid-template-columns:max-content 1fr 64px;gap:4px 12px;align-items:center;margin-top:8px}
+    .ui-grid label{margin:0}
+    .ui-grid input[type=range]{width:100%}
+    .ui-grid output{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
+    .preview{margin-top:16px;padding:16px;border:1px dashed var(--line);border-radius:8px;overflow:auto;
+      display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+    /* queue */
     #queueList{padding-left:20px} #queueList li{margin:6px 0}
     #queueList button{margin:0 0 0 8px;padding:2px 8px;font-size:12px}
-    .err{color:#cf222e}.ok{color:#1a7f37}
+    /* about */
+    dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
+    dt{color:var(--muted)} dd{margin:0}
+    /* ---- save bar ---- */
+    .savebar{position:fixed;left:0;right:0;bottom:0;border-top:1px solid var(--line);background:var(--bg)}
+    .savebar .inner{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
+    .savebar .state{flex:1;color:var(--muted)}
+    .savebar .state.dirty{color:var(--warn)}
+    .savebar button{margin:0}
+    /* ---- narrow: menu becomes a row of tabs ---- */
+    @media (max-width:640px){
+      .layout{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:0}
+      nav{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;overflow-x:auto;gap:4px;
+        padding:8px 0;border-bottom:1px solid var(--line)}
+      nav .brand{display:none}
+      .ui-grid{grid-template-columns:1fr 56px}.ui-grid label{grid-column:1/-1;margin-top:6px}
+    }
   </style>
 </head>
 <body>
-  <h1>Anki DevOps Saver</h1>
+  <div class="layout">
+    <nav aria-label="Danh mục cài đặt">
+      <div class="brand">Anki DevOps Saver</div>
+      <a href="#ket-noi"><span>🔌</span><span class="label">Kết nối</span><span class="dirty" hidden>●</span></a>
+      <a href="#the-anki"><span>🗂</span><span class="label">Thẻ Anki</span><span class="dirty" hidden>●</span></a>
+      <a href="#ai"><span>✨</span><span class="label">AI</span><span class="dirty" hidden>●</span></a>
+      <a href="#giao-dien"><span>🎨</span><span class="label">Giao diện</span><span class="dirty" hidden>●</span></a>
+      <a href="#hang-doi"><span>⏱</span><span class="label">Hàng đợi</span><span class="count" id="queueCount"></span></a>
+      <a href="#gioi-thieu"><span>ℹ️</span><span class="label">Giới thiệu</span></a>
+    </nav>
 
-  <h2>1. Kết nối AnkiConnect</h2>
-  <p>Thêm origin sau vào <code>webCorsOriginList</code> trong config của AnkiConnect
-     (Anki → Tools → Add-ons → AnkiConnect → Config), rồi khởi động lại Anki:</p>
-  <pre id="origin"></pre>
-  <pre id="snippet"></pre>
+    <main>
+      <!-- ================= Kết nối ================= -->
+      <section data-cat="ket-noi">
+        <h1>Kết nối AnkiConnect</h1>
+        <p class="lead">Extension gửi thẻ vào Anki qua add-on AnkiConnect (mã <code>2055492159</code>). Anki phải đang mở.</p>
+        <h3>Cho phép CORS</h3>
+        <p>Thêm origin sau vào <code>webCorsOriginList</code> trong config của AnkiConnect
+           (Anki → Tools → Add-ons → AnkiConnect → Config), rồi khởi động lại Anki. Thiếu bước này sẽ gặp lỗi HTTP 403.</p>
+        <pre id="origin"></pre>
+        <pre id="snippet"></pre>
+        <label for="ankiUrl">AnkiConnect URL</label>
+        <input type="text" id="ankiUrl" data-setting="ankiUrl">
+        <button id="check">Kiểm tra kết nối Anki</button>
+        <div class="hint">Kiểm tra cả note type và tên trường ở danh mục <a href="#the-anki">Thẻ Anki</a>, dùng giá trị đang nhập (kể cả chưa lưu).</div>
+        <div id="checkResult" class="result"></div>
+      </section>
 
-  <label for="ankiUrl">AnkiConnect URL</label>
-  <input type="text" id="ankiUrl">
-  <label for="deckName">Deck</label>
-  <input type="text" id="deckName">
-  <label for="modelName">Note type</label>
-  <input type="text" id="modelName">
-  <label for="frontField">Trường mặt trước</label>
-  <input type="text" id="frontField">
-  <label for="backField">Trường mặt sau</label>
-  <input type="text" id="backField">
-  <label for="baseTags">Tag mặc định (cách nhau bằng dấu cách)</label>
-  <input type="text" id="baseTags">
-  <div class="hint">Tag <code>src::tên-miền</code> được thêm tự động.</div>
+      <!-- ================= Thẻ Anki ================= -->
+      <section data-cat="the-anki" hidden>
+        <h1>Thẻ Anki</h1>
+        <p class="lead">Thẻ được tạo ở đâu và gồm những trường nào. Nếu Anki để giao diện tiếng Việt, tên note type và tên trường có thể khác
+           <code>Basic / Front / Back</code>: bấm <b>Kiểm tra kết nối Anki</b> ở danh mục Kết nối để xem tên đúng.</p>
+        <label for="deckName">Deck</label>
+        <input type="text" id="deckName" data-setting="deckName">
+        <label for="modelName">Note type</label>
+        <input type="text" id="modelName" data-setting="modelName">
+        <label for="frontField">Trường mặt trước</label>
+        <input type="text" id="frontField" data-setting="frontField">
+        <label for="backField">Trường mặt sau</label>
+        <input type="text" id="backField" data-setting="backField">
+        <label for="baseTags">Tag mặc định (cách nhau bằng dấu cách)</label>
+        <input type="text" id="baseTags" data-setting="baseTags">
+        <div class="hint">Tag <code>src::tên-miền</code> được thêm tự động.</div>
+      </section>
 
-  <button id="check">Kiểm tra kết nối Anki</button>
-  <div id="checkResult"></div>
+      <!-- ================= AI ================= -->
+      <section data-cat="ai" hidden>
+        <h1>AI giải thích nghĩa</h1>
+        <p class="lead">Tuỳ chọn. Có API key thì hộp thoại hiện nút ✨ AI để điền nghĩa và câu ví dụ theo ngữ cảnh.</p>
+        <label for="provider">Nhà cung cấp</label>
+        <select id="provider" data-setting="provider">
+          <option value="claude">Claude (Anthropic)</option>
+          <option value="deepseek">DeepSeek</option>
+        </select>
+        <div class="hint">API key lưu trong <code>chrome.storage.local</code> trên máy này, chỉ gửi tới API của nhà cung cấp đang chọn.</div>
 
-  <h2>2. AI giải thích nghĩa (tuỳ chọn)</h2>
-  <label for="provider">Nhà cung cấp</label>
-  <select id="provider">
-    <option value="claude">Claude (Anthropic)</option>
-    <option value="deepseek">DeepSeek</option>
-  </select>
-  <div class="hint">API key lưu trong <code>chrome.storage.local</code> trên máy này, chỉ gửi tới API của nhà cung cấp đang chọn.</div>
+        <div id="claudeBox">
+          <label for="anthropicApiKey">Anthropic API key</label>
+          <input type="password" id="anthropicApiKey" data-setting="anthropicApiKey" placeholder="sk-ant-..." autocomplete="off">
+          <label for="claudeModel">Model</label>
+          <select id="claudeModel" data-setting="claudeModel">
+            <option value="claude-opus-5-5">Claude Opus 5.5 (chính xác nhất, ~$4/$20 mỗi 1M token)</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (~$2/$10 mỗi 1M token)</option>
+            <option value="claude-haiku-5-5">Claude Haiku 5.5 (rẻ nhất, ~$0.10/$0.50 mỗi 1M token)</option>
+          </select>
+        </div>
 
-  <div id="claudeBox">
-    <label for="anthropicApiKey">Anthropic API key</label>
-    <input type="password" id="anthropicApiKey" placeholder="sk-ant-..." autocomplete="off">
-    <label for="claudeModel">Model</label>
-    <select id="claudeModel">
-      <option value="claude-opus-5-5">Claude Opus 5.5 (chính xác nhất, ~$4/$20 mỗi 1M token)</option>
-      <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (~$2/$10 mỗi 1M token)</option>
-      <option value="claude-haiku-5-5">Claude Haiku 5.5 (rẻ nhất, ~$0.10/$0.50 mỗi 1M token)</option>
-    </select>
+        <div id="deepseekBox" hidden>
+          <label for="deepseekApiKey">DeepSeek API key</label>
+          <input type="password" id="deepseekApiKey" data-setting="deepseekApiKey" placeholder="sk-..." autocomplete="off">
+          <label for="deepseekModel">Model</label>
+          <select id="deepseekModel" data-setting="deepseekModel">
+            <option value="deepseek-flash">deepseek-flash (rẻ, nhanh, ~$0.15–0.3/$0.6–1.2 mỗi 1M token)</option>
+            <option value="deepseek-v4-pro">deepseek-v4-pro (mạnh hơn, ~$0.66–1.32/$1.98–3.96 mỗi 1M token)</option>
+          </select>
+          <div class="hint">Giá thấp hơn ngoài giờ cao điểm. Tạo key tại platform.deepseek.com.</div>
+        </div>
+        <label class="check"><input type="checkbox" id="autoExplain" data-setting="autoExplain"> Tự động giải thích khi mở hộp thoại</label>
+      </section>
+
+      <!-- ================= Giao diện ================= -->
+      <section data-cat="giao-dien" hidden>
+        <h1>Giao diện hộp thoại</h1>
+        <p class="lead">Kéo thanh trượt để xem trước ngay bên dưới. Bấm <b>Lưu cài đặt</b> thì lần mở hộp thoại tiếp theo sẽ dùng giao diện mới.</p>
+        <div class="ui-grid">
+          <label for="popupWidth">Chiều rộng hộp thoại</label>
+          <input type="range" id="popupWidth" data-setting="popupWidth" data-unit="px"><output id="popupWidthOut"></output>
+          <label for="fontSize">Cỡ chữ</label>
+          <input type="range" id="fontSize" data-setting="fontSize" data-unit="px"><output id="fontSizeOut"></output>
+          <label for="noteMaxHeight">Chiều cao tối đa ô nghĩa</label>
+          <input type="range" id="noteMaxHeight" data-setting="noteMaxHeight" data-unit="px"><output id="noteMaxHeightOut"></output>
+          <label for="exampleMaxHeight">Chiều cao tối đa ô ví dụ</label>
+          <input type="range" id="exampleMaxHeight" data-setting="exampleMaxHeight" data-unit="px"><output id="exampleMaxHeightOut"></output>
+          <label for="toastSeconds">Thông báo "Đã lưu" tự tắt sau</label>
+          <input type="range" id="toastSeconds" data-setting="toastSeconds" data-unit=" giây"><output id="toastSecondsOut"></output>
+          <label for="theme">Giao diện</label>
+          <select id="theme" data-setting="theme">
+            <option value="auto">Tự động theo hệ thống</option>
+            <option value="light">Sáng</option>
+            <option value="dark">Tối</option>
+          </select><span></span>
+        </div>
+        <label class="check"><input type="checkbox" id="rememberPosition" data-setting="rememberPosition"> Nhớ vị trí đã kéo (hộp thoại mở lại đúng chỗ kéo lần trước)</label>
+        <button id="resetPosition">Đặt lại vị trí</button>
+        <span class="hint" id="positionInfo"></span>
+
+        <div class="preview" id="preview" aria-label="Xem trước hộp thoại"></div>
+
+        <button id="resetUi">Khôi phục mặc định</button>
+        <span class="hint">Đưa các giá trị ở danh mục này về mặc định. Bấm Lưu cài đặt để áp dụng.</span>
+      </section>
+
+      <!-- ================= Hàng đợi ================= -->
+      <section data-cat="hang-doi" hidden>
+        <h1>Thẻ đang chờ</h1>
+        <p class="lead">Khi Anki tắt, thẻ được lưu tạm trên máy này. Extension tự đẩy vào Anki khi bạn lưu từ mới,
+           khi mở Chrome và cứ 2 phút một lần nếu còn thẻ chờ. Số trên icon extension là số thẻ đang chờ.</p>
+        <ul id="queueList"></ul>
+        <button id="flush">Đồng bộ ngay</button>
+        <div id="flushResult" class="result"></div>
+      </section>
+
+      <!-- ================= Giới thiệu ================= -->
+      <section data-cat="gioi-thieu" hidden>
+        <h1>Giới thiệu</h1>
+        <p class="lead">Bôi đen thuật ngữ kỹ thuật khi đọc tài liệu → lưu thành thẻ Anki kèm câu ngữ cảnh và link nguồn.</p>
+        <dl>
+          <dt>Phiên bản</dt><dd id="version"></dd>
+          <dt>Phím tắt</dt><dd><span id="shortcut"></span>
+            <button id="openShortcuts" style="margin:0 0 0 8px;padding:2px 10px">Đổi phím tắt</button></dd>
+          <dt>Hướng dẫn</dt><dd><a href="docs/huong-dan-su-dung.html" target="_blank">Hướng dẫn sử dụng có ảnh</a></dd>
+        </dl>
+      </section>
+    </main>
   </div>
 
-  <div id="deepseekBox" hidden>
-    <label for="deepseekApiKey">DeepSeek API key</label>
-    <input type="password" id="deepseekApiKey" placeholder="sk-..." autocomplete="off">
-    <label for="deepseekModel">Model</label>
-    <select id="deepseekModel">
-      <option value="deepseek-flash">deepseek-flash (rẻ, nhanh, ~$0.15–0.3/$0.6–1.2 mỗi 1M token)</option>
-      <option value="deepseek-v4-pro">deepseek-v4-pro (mạnh hơn, ~$0.66–1.32/$1.98–3.96 mỗi 1M token)</option>
-    </select>
-    <div class="hint">Giá thấp hơn ngoài giờ cao điểm. Tạo key tại platform.deepseek.com.</div>
+  <div class="savebar">
+    <div class="inner">
+      <span class="state" id="saveState">Đã lưu ✓</span>
+      <button id="revert" disabled>Hoàn tác thay đổi</button>
+      <button id="save" class="primary" disabled title="Ctrl+S">Lưu cài đặt</button>
+    </div>
   </div>
-  <label><input type="checkbox" id="autoExplain"> Tự động giải thích khi mở hộp thoại</label>
-
-  <button id="save">Lưu cài đặt</button>
-  <div id="status"></div>
-
-  <h2>3. Thẻ đang chờ (lưu lúc Anki chưa mở)</h2>
-  <p class="hint">Khi Anki tắt, thẻ được lưu tạm trên máy này. Extension tự đẩy vào Anki khi bạn lưu từ mới,
-     khi mở Chrome và cứ 2 phút một lần nếu còn thẻ chờ. Số trên icon extension là số thẻ đang chờ.</p>
-  <ul id="queueList"></ul>
-  <button id="flush">Đồng bộ ngay</button>
-  <div id="flushResult"></div>
 
   <script src="lib/settings.js"></script>
   <script src="lib/anki.js"></script>
-  <script src="options.js"></script>
+  <script src="lib/dialog-ui.js"></script>
+  <script type="module" src="options/main.js"></script>
 </body>
 </html>

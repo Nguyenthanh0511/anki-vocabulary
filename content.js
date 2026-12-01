@@ -4,8 +4,13 @@
   if (window.__ankiDevopsSaverLoaded) return;
   window.__ankiDevopsSaverLoaded = true;
 
-  const WIDTH = 340;
   const GAP = 8;
+  const UI = globalThis.__ankiDialogUI; // lib/dialog-ui.js, injected just before this file
+  // Fallback if background.js sent no ui (should not happen).
+  const UI_FALLBACK = {
+    popupWidth: 340, fontSize: 14, noteMaxHeight: 220, exampleMaxHeight: 120,
+    toastSeconds: 4, theme: "auto", rememberPosition: false
+  };
 
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type === "open-dialog") openDialog(msg);
@@ -52,28 +57,9 @@
     return new Promise((resolve) => chrome.runtime.sendMessage(msg, resolve));
   }
 
-  // Sentence as text nodes with the term in <b> (no innerHTML: page text is untrusted).
-  function fillContext(el, sentence, term) {
-    if (!sentence) {
-      el.textContent = "(không tìm thấy câu ngữ cảnh)";
-      return;
-    }
-    const esc = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    for (const part of sentence.split(new RegExp(`(${esc})`, "gi"))) {
-      if (!part) continue;
-      if (part.toLowerCase() === term.toLowerCase()) {
-        const b = document.createElement("b");
-        b.textContent = part;
-        el.append(b);
-      } else {
-        el.append(part);
-      }
-    }
-  }
-
   // Below the selection if it fits, otherwise above (anchored by its bottom so the box grows upward).
-  function place(host, box, rect) {
-    const w = Math.min(WIDTH, innerWidth - 2 * GAP);
+  function place(host, box, rect, width) {
+    const w = Math.min(width, innerWidth - 2 * GAP);
     host.style.width = w + "px";
     if (!rect) {
       Object.assign(host.style, { top: "16px", right: "16px", left: "auto", bottom: "auto" });
@@ -89,50 +75,60 @@
     }
   }
 
-  const STYLE = `
-    :host{all:initial}
-    *{box-sizing:border-box}
-    .box,.toast{font:14px/1.45 system-ui,sans-serif;color:#1f2328;background:#fff;border:1px solid #d0d7de;
-      border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.16)}
-    .box{padding:10px 12px 12px}
-    .head{display:flex;align-items:center;gap:8px}
-    .term{font-weight:600;font-size:16px;word-break:break-word;flex:1;min-width:0}
-    .chip{font-size:11px;padding:2px 8px;border-radius:999px;background:#f6f8fa;color:#57606a;white-space:nowrap}
-    .chip.ok{background:#dafbe1;color:#116329}.chip.warn{background:#fff8c5;color:#7d4e00}.chip.err{background:#ffebe9;color:#a40e26}
-    .x{border:0;background:none;font-size:16px;line-height:1;padding:2px 4px;color:#57606a;cursor:pointer;border-radius:4px}
-    .x:hover{background:#f3f4f6}
-    .ctx{color:#57606a;font-size:12px;margin:4px 0 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .ctx.open{white-space:normal;max-height:96px;overflow:auto;cursor:default}
-    .ctx b{color:#1f2328;font-weight:600}
-    .field{position:relative}
-    textarea{width:100%;min-height:52px;max-height:220px;font:inherit;font-size:13px;padding:6px 60px 6px 8px;
-      border:1px solid #d0d7de;border-radius:6px;resize:none;display:block;color:inherit;background:transparent}
-    textarea:focus{outline:2px solid #1f6feb55;border-color:#1f6feb}
-    .ai{position:absolute;right:6px;bottom:6px;font:inherit;font-size:12px;padding:2px 8px;border-radius:6px;
-      border:1px solid #d0d7de;background:#f6f8fa;color:#0969da;cursor:pointer}
-    .ai:disabled{opacity:.55;cursor:default}
-    .foot{display:flex;align-items:center;gap:8px;margin-top:10px}
-    .hint{font-size:11px;color:#8c959f;flex:1}
-    .primary{font:inherit;font-size:13px;padding:6px 14px;border-radius:6px;border:1px solid #1f6feb;background:#1f6feb;color:#fff;cursor:pointer}
-    .primary:disabled{opacity:.6;cursor:default}
-    .status{font-size:12px;margin-top:6px}
-    .status:empty{display:none}
-    .err{color:#cf222e}
-    .toast{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px}
-    .toast .msg{flex:1;min-width:0}
-    .toast .undo{font:inherit;font-size:12px;border:0;background:none;color:#0969da;cursor:pointer;padding:2px 4px}
-    .ico.ok{color:#1a7f37}.ico.warn{color:#9a6700}
-    @media (prefers-color-scheme: dark){
-      .box,.toast{background:#161b22;color:#e6edf3;border-color:#30363d}
-      textarea,.ai{border-color:#30363d}
-      .ai{background:#21262d;color:#58a6ff}
-      .ctx,.x{color:#8b949e}.ctx b{color:#e6edf3}.x:hover{background:#21262d}
-      .chip{background:#21262d;color:#8b949e}
-      .chip.ok{background:#12261e;color:#3fb950}.chip.warn{background:#2e2410;color:#d29922}.chip.err{background:#3c1618;color:#ff7b72}
-      .toast .undo{color:#58a6ff}
-    }`;
+  // Put the popup at a remembered spot, pulled back on screen if the window is smaller now.
+  function placeAt(host, { left, top }, width) {
+    const w = Math.min(width, innerWidth - 2 * GAP);
+    host.style.width = w + "px";
+    const x = Math.max(0, Math.min(Number(left) || 0, innerWidth - w));
+    const y = Math.max(0, Math.min(Number(top) || 0, innerHeight - 40));
+    Object.assign(host.style, { left: x + "px", top: y + "px", right: "auto", bottom: "auto" });
+  }
 
-  function openDialog({ selectionText, autoExplain, canExplain }) {
+  // Drag the popup with the left button from any spot that is not a field or a button.
+  // A 4 px threshold keeps plain clicks (e.g. on the context line) working.
+  // onDrop(left, top) gets the final position, e.g. to remember it.
+  function makeDraggable(host, el, onDrag, onDrop) {
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest("textarea, button, a")) return;
+      const r = host.getBoundingClientRect();
+      const sx = e.clientX;
+      const sy = e.clientY;
+      let dragging = false;
+      const move = (ev) => {
+        if (!dragging) {
+          if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
+          dragging = true;
+          el.setPointerCapture(e.pointerId);
+          el.classList.add("dragging");
+          onDrag?.();
+        }
+        ev.preventDefault();
+        // Keep the whole width and at least the top 40 px on screen.
+        const left = Math.max(0, Math.min(r.left + ev.clientX - sx, innerWidth - r.width));
+        const top = Math.max(0, Math.min(r.top + ev.clientY - sy, innerHeight - 40));
+        Object.assign(host.style, { left: left + "px", top: top + "px", right: "auto", bottom: "auto" });
+      };
+      const up = () => {
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", up);
+        el.removeEventListener("pointercancel", up);
+        if (!dragging) return;
+        el.classList.remove("dragging");
+        const r2 = host.getBoundingClientRect();
+        onDrop?.(Math.round(r2.left), Math.round(r2.top));
+        // Swallow the click that ends a drag so it does not expand the context line.
+        const swallow = (ce) => ce.stopPropagation();
+        el.addEventListener("click", swallow, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener("click", swallow, { capture: true }), 0);
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+    });
+  }
+
+  function openDialog({ selectionText, autoExplain, canExplain, ui: uiIn }) {
+    const ui = { ...UI_FALLBACK, ...uiIn };
     document.getElementById("anki-devops-saver-host")?.remove();
     const { term, sentence, rect } = getSelectionInfo(selectionText);
     if (!term) {
@@ -144,30 +140,14 @@
     host.id = "anki-devops-saver-host";
     host.style.cssText = "all:initial;position:fixed;z-index:2147483647;top:-9999px;left:0;";
     const root = host.attachShadow({ mode: "open" });
-    root.innerHTML = `
-      <style>${STYLE}</style>
-      <div class="box" role="dialog" aria-label="Lưu vào Anki">
-        <div class="head">
-          <span class="term"></span>
-          <span class="chip">Đang kiểm tra Anki…</span>
-          <button class="x" aria-label="Đóng" title="Đóng (Esc)">✕</button>
-        </div>
-        <p class="ctx" title="Bấm để xem cả câu"></p>
-        <div class="field">
-          <textarea id="note" placeholder="Nghĩa / ghi chú (có thể bỏ trống)"></textarea>
-          <button class="ai" title="AI giải thích theo ngữ cảnh">✨ AI</button>
-        </div>
-        <div class="foot">
-          <span class="hint">Ctrl+Enter lưu · Esc đóng</span>
-          <button class="primary">Lưu vào Anki</button>
-        </div>
-        <div class="status"></div>
-      </div>`;
+    root.innerHTML = UI.dialogMarkup();
+    UI.applyUi(host, ui);
     document.documentElement.appendChild(host);
 
     const $ = (sel) => root.querySelector(sel);
     const box = $(".box");
     const note = $("#note");
+    const example = $("#example");
     const status = $(".status");
     const chip = $(".chip");
     const explainBtn = $(".ai");
@@ -175,11 +155,22 @@
     const ctx = $(".ctx");
 
     $(".term").textContent = term;
-    fillContext(ctx, sentence, term);
+    UI.fillContext(ctx, sentence, term);
     ctx.addEventListener("click", () => ctx.classList.add("open"));
     if (!canExplain) explainBtn.remove(); // no API key: keep the box clean
 
-    place(host, box, rect);
+    // Once dragged (or opened at a remembered spot) the popup and its toast stay there.
+    let moved = false;
+    if (ui.rememberPosition && ui.position) {
+      placeAt(host, ui.position, ui.popupWidth);
+      moved = true;
+    } else {
+      place(host, box, rect, ui.popupWidth);
+    }
+    const remember = (left, top) => {
+      if (ui.rememberPosition) chrome.storage.local.set({ popupPosition: { left, top } }).catch(() => {});
+    };
+    makeDraggable(host, box, () => (moved = true), remember);
 
     let closed = false;
     const close = () => {
@@ -190,11 +181,16 @@
       status.textContent = text;
       status.className = "status err";
     };
+    const growOne = (el, max) => {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight + 2, max) + "px";
+    };
     const grow = () => {
-      note.style.height = "auto";
-      note.style.height = Math.min(note.scrollHeight + 2, 220) + "px";
+      growOne(note, ui.noteMaxHeight);
+      growOne(example, ui.exampleMaxHeight);
     };
     note.addEventListener("input", grow);
+    example.addEventListener("input", grow);
 
     send({ type: "anki-status" }).then((res) => {
       const st = res?.result;
@@ -222,7 +218,9 @@
       explainBtn.disabled = false;
       explainBtn.textContent = "✨ AI";
       if (res?.ok) {
-        note.value = note.value.trim() ? `${note.value.trim()}\n${res.result}` : res.result;
+        const { meaning, example: ex } = res.result;
+        if (meaning) note.value = note.value.trim() ? `${note.value.trim()}\n${meaning}` : meaning;
+        if (ex && !example.value.trim()) example.value = ex; // keep an example the user typed
         grow();
       } else {
         setStatus(res?.error || "Lỗi không xác định");
@@ -238,6 +236,7 @@
         type: "save",
         term,
         note: note.value,
+        example: example.value,
         sentence,
         url: location.href,
         title: document.title
@@ -257,28 +256,14 @@
     }
 
     function showToast({ icon, cls, text, undo }) {
-      const toast = document.createElement("div");
-      toast.className = "toast";
-      toast.setAttribute("role", "status");
-      const ico = document.createElement("span");
-      ico.className = `ico ${cls}`;
-      ico.textContent = icon;
-      const msg = document.createElement("span");
-      msg.className = "msg";
-      msg.textContent = text;
-      const undoBtn = document.createElement("button");
-      undoBtn.className = "undo";
-      undoBtn.textContent = "Hoàn tác";
-      const x = document.createElement("button");
-      x.className = "x";
-      x.setAttribute("aria-label", "Đóng");
-      x.textContent = "✕";
-      toast.append(ico, msg, undoBtn, x);
+      const { toast, ico, msg, undoBtn, x } = UI.toastElement({ icon, cls, text });
       box.replaceWith(toast);
-      place(host, toast, rect);
+      if (!moved) place(host, toast, rect, ui.popupWidth);
+      makeDraggable(host, toast, null, remember);
 
-      // Auto-close after 4 s; hovering keeps it open.
-      let timer = setTimeout(close, 4000);
+      // Auto-close after the time set in Options; hovering keeps it open.
+      const toastMs = ui.toastSeconds * 1000;
+      let timer = setTimeout(close, toastMs);
       toast.addEventListener("mouseenter", () => clearTimeout(timer));
       toast.addEventListener("mouseleave", () => (timer = setTimeout(close, 2000)));
       x.addEventListener("click", close);
@@ -289,7 +274,7 @@
         const res = await send({ type: "undo", ...undo });
         msg.textContent = res?.ok ? `Đã hoàn tác “${term}”` : res?.error || "Không hoàn tác được";
         ico.textContent = res?.ok ? "↺" : "!";
-        timer = setTimeout(close, res?.ok ? 1500 : 4000);
+        timer = setTimeout(close, res?.ok ? 1500 : toastMs);
       });
     }
 
