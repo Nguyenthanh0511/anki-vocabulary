@@ -62,22 +62,41 @@
     return new Promise((resolve) => chrome.runtime.sendMessage(msg, resolve));
   }
 
-  // Below the selection if it fits, otherwise above (anchored by its bottom so the box grows upward).
-  function place(host, box, rect, width) {
+  // Layout by selection length: 1–2 words get a compact popup beside the word; a longer
+  // phrase gets a larger one in the middle of the screen.
+  const WIDE_FROM_WORDS = 3;
+  const WIDE_MAX = 640;
+  function layoutFor(term, ui) {
+    if (term.split(" ").length < WIDE_FROM_WORDS) return { wide: false, ui };
+    return {
+      wide: true,
+      ui: {
+        ...ui,
+        popupWidth: Math.max(ui.popupWidth, Math.min(Math.round(ui.popupWidth * 1.5), WIDE_MAX)),
+        noteMaxHeight: Math.round(ui.noteMaxHeight * 1.4),
+        exampleMaxHeight: Math.round(ui.exampleMaxHeight * 1.4)
+      }
+    };
+  }
+
+  const setPos = (host, left, top) =>
+    Object.assign(host.style, { left: Math.round(left) + "px", top: Math.round(top) + "px", right: "auto", bottom: "auto" });
+
+  // el = the dialog box or the toast; its current height is used, so this is re-run as it grows.
+  function place(host, el, rect, width, wide) {
     const w = Math.min(width, innerWidth - 2 * GAP);
     host.style.width = w + "px";
-    if (!rect) {
-      Object.assign(host.style, { top: "16px", right: "16px", left: "auto", bottom: "auto" });
-      return;
-    }
+    const h = el.offsetHeight;
+    const clampTop = (top) => Math.max(GAP, Math.min(top, innerHeight - h - GAP));
+    if (wide) return setPos(host, (innerWidth - w) / 2, clampTop((innerHeight - h) / 2));
+    if (!rect) return setPos(host, innerWidth - w - 16, 16);
+    // Right of the selection, top level with it; else left of it; else below / above it.
+    if (rect.right + GAP + w <= innerWidth - GAP) return setPos(host, rect.right + GAP, clampTop(rect.top));
+    if (rect.left - GAP - w >= GAP) return setPos(host, rect.left - GAP - w, clampTop(rect.top));
     const left = Math.max(GAP, Math.min(rect.left, innerWidth - w - GAP));
-    const h = box.offsetHeight;
     const below = rect.bottom + GAP;
-    if (below + h <= innerHeight - GAP || rect.top < h + 2 * GAP) {
-      Object.assign(host.style, { left: left + "px", top: Math.min(below, innerHeight - h - GAP) + "px", bottom: "auto" });
-    } else {
-      Object.assign(host.style, { left: left + "px", bottom: innerHeight - rect.top + GAP + "px", top: "auto" });
-    }
+    const top = below + h <= innerHeight - GAP || rect.top < h + 2 * GAP ? below : rect.top - GAP - h;
+    setPos(host, left, clampTop(top));
   }
 
   // Put the popup at a remembered spot, pulled back on screen if the window is smaller now.
@@ -133,13 +152,13 @@
   }
 
   function openDialog({ selectionText, autoExplain, canExplain, canSpeak, autoSpeak, ui: uiIn }) {
-    const ui = { ...UI_FALLBACK, ...uiIn };
     document.getElementById("anki-devops-saver-host")?.remove();
     const { term, sentence, rect } = getSelectionInfo(selectionText);
     if (!term) {
       alert("Anki DevOps Saver: hãy bôi đen một thuật ngữ trước.");
       return;
     }
+    const { wide, ui } = layoutFor(term, { ...UI_FALLBACK, ...uiIn });
 
     const host = document.createElement("div");
     host.id = "anki-devops-saver-host";
@@ -176,13 +195,23 @@
     if (!canSpeak) speakBtns.forEach((b) => b.remove()); // no OpenAI key
 
     // Once dragged (or opened at a remembered spot) the popup and its toast stay there.
+    // Until then they are placed again whenever they change size (AI fill, tab switch,
+    // toast) or the window is resized, so they never run off screen.
     let moved = false;
+    let shown = box; // the box, then the toast after saving
+    const toastWidth = uiIn?.popupWidth || UI_FALLBACK.popupWidth; // the toast stays compact
+    const relayout = () => {
+      if (!moved) place(host, shown, rect, shown === box ? ui.popupWidth : toastWidth, wide);
+    };
     if (ui.rememberPosition && ui.position) {
       placeAt(host, ui.position, ui.popupWidth);
       moved = true;
     } else {
-      place(host, box, rect, ui.popupWidth);
+      relayout();
     }
+    const sizeWatch = new ResizeObserver(relayout);
+    sizeWatch.observe(box);
+    addEventListener("resize", relayout);
     const remember = (left, top) => {
       if (ui.rememberPosition) chrome.storage.local.set({ popupPosition: { left, top } }).catch(() => {});
     };
@@ -191,6 +220,8 @@
     let closed = false;
     const close = () => {
       closed = true;
+      sizeWatch.disconnect();
+      removeEventListener("resize", relayout);
       host.remove();
     };
     const setStatus = (text) => {
@@ -319,7 +350,10 @@
       const { toast, ico, msg, undoBtn, x } = UI.toastElement({ icon, cls, text });
       const state = { msg, ico, undoing: false };
       box.replaceWith(toast);
-      if (!moved) place(host, toast, rect, ui.popupWidth);
+      sizeWatch.disconnect();
+      shown = toast;
+      sizeWatch.observe(toast);
+      relayout();
       makeDraggable(host, toast, null, remember);
 
       // Auto-close after the time set in Options; hovering keeps it open.
