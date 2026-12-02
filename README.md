@@ -148,6 +148,9 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 ## Việc cần làm
 
 - [ ] Cập nhật ảnh chụp trang Options trong `docs/huong-dan-su-dung.html` theo bố cục danh mục (0.8.0).
+- [ ] Thiết kế và code icon cho extension:
+  - Bộ icon cho thanh công cụ và trang extensions (16/32/48/128px), khai báo `icons` và `action.default_icon` trong `manifest.json`.
+  - Icon nổi cạnh chữ mỗi khi bôi đen. Bấm vào thì mở hộp thoại lưu từ, giống phím tắt Alt+Shift+T.
 - [ ] Tích hợp giọng đọc từ vựng bằng **OpenAI TTS** (cloud):
   - Trang Options: ô OpenAI API key, chọn model (`gpt-4o-mini-tts` / `tts-1`) và giọng đọc.
   - Hộp thoại: nút 🔊 gọi OpenAI TTS và phát ngay.
@@ -156,6 +159,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ### Đã làm
 
+- [x] Sửa lỗi `importScripts ... lib/settings.js failed to load` khi nạp service worker (0.8.0).
 - [x] Tổ chức lại trang Options theo danh mục, một nút Lưu chung (0.8.0).
 - [x] Chỉnh giao diện hộp thoại trong trang Options: chiều rộng, cỡ chữ, chiều cao ô, sáng/tối, thời gian thông báo, nhớ vị trí đã kéo, có xem trước (0.7.0).
 - [x] Kéo thả hộp thoại sang chỗ khác bằng chuột trái (0.6.0).
