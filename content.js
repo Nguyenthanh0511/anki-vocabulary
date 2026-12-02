@@ -90,12 +90,16 @@
     const clampTop = (top) => Math.max(GAP, Math.min(top, innerHeight - h - GAP));
     if (wide) return setPos(host, (innerWidth - w) / 2, clampTop((innerHeight - h) / 2));
     if (!rect) return setPos(host, innerWidth - w - 16, 16);
-    // Right of the selection, top level with it; else left of it; else below / above it.
-    if (rect.right + GAP + w <= innerWidth - GAP) return setPos(host, rect.right + GAP, clampTop(rect.top));
-    if (rect.left - GAP - w >= GAP) return setPos(host, rect.left - GAP - w, clampTop(rect.top));
-    const left = Math.max(GAP, Math.min(rect.left, innerWidth - w - GAP));
+    // Top-left corner at the bottom-right corner of the selection, so the line with the
+    // word stays readable; shifted left if it would leave the screen.
+    const left = Math.max(GAP, Math.min(rect.right, innerWidth - w - GAP));
     const below = rect.bottom + GAP;
-    const top = below + h <= innerHeight - GAP || rect.top < h + 2 * GAP ? below : rect.top - GAP - h;
+    const above = rect.top - GAP - h;
+    // No room below: above the word instead. No room either way: the side with more space.
+    const top =
+      below + h <= innerHeight - GAP ? below
+        : above >= GAP ? above
+          : innerHeight - rect.bottom > rect.top ? below : above;
     setPos(host, left, clampTop(top));
   }
 
@@ -228,13 +232,15 @@
       status.textContent = text;
       status.className = "status err";
     };
-    // Auto-grow the textareas of the visible tab (hidden ones measure 0).
+    // Auto-grow the textareas of the visible tab (hidden ones measure 0), then place the box
+    // again for its new height (the ResizeObserver does it too, but only on the next frame).
     const grow = () => {
       for (const el of root.querySelectorAll(".pane:not([hidden]) textarea")) {
         el.style.height = "auto";
         const max = el === note ? ui.noteMaxHeight : ui.exampleMaxHeight;
         el.style.height = Math.min(el.scrollHeight + 2, max) + "px";
       }
+      relayout();
     };
     root.addEventListener("input", grow);
     const tabs = UI.setupTabs(root, grow);

@@ -6,7 +6,7 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 ## Cách dùng
 
 1. Bôi đen thuật ngữ, chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+T**.
-2. Hộp thoại tự chọn vị trí và cỡ theo độ dài chữ bôi đen: **1–2 từ** thì hộp cỡ vừa hiện **bên phải** chữ (hết chỗ thì sang trái), **từ 3 từ trở lên** thì hộp to hơn hiện **giữa màn hình**. Hộp tự canh lại khi AI điền nội dung làm nó cao lên, không tràn khỏi màn hình. Trong hộp: thuật ngữ kèm phiên âm IPA, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nội dung chia 3 tab, tab nào có nội dung thì có chấm xanh:
+2. Hộp thoại tự chọn vị trí và cỡ theo độ dài chữ bôi đen: **1–2 từ** thì hộp cỡ vừa hiện **ngay dưới, lệch về bên phải** chữ, không che dòng chữ đang đọc (sát đáy màn hình thì lên phía trên chữ), **từ 3 từ trở lên** thì hộp to hơn hiện **giữa màn hình**. Hộp tự canh lại khi AI điền nội dung làm nó cao lên, không tràn khỏi màn hình. Trong hộp: thuật ngữ kèm phiên âm IPA, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nội dung chia 3 tab, tab nào có nội dung thì có chấm xanh:
    - **Nghĩa**: dòng loại từ kèm nghĩa ngắn, rồi ô **giải thích** (tối đa 2 câu, thêm 1 dòng ghi chú ngữ cảnh kỹ thuật như `Cloud: …` nếu có).
      - **Từ đơn**: mỗi dòng một từ loại, dòng đầu là loại đúng ngữ cảnh, vd `N: vết đánh dấu` / `V: đánh dấu`.
      - **Cụm từ**: chỉ **một dòng** cho cả cụm, vd `NP: không đủ tiền (số dư)`, không liệt kê từ loại của từng chữ trong cụm. IPA có cho cả cụm.
@@ -158,6 +158,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Từ loại, đồng/trái nghĩa, popup chia tab (0.9.0) | Đạt (02/12, Chrome headless + node, AI giả lập) | 3 tab và chấm báo nội dung, sáng/tối, AI chỉ điền ô trống, Lưu gửi đủ trường, mặt sau thẻ chia mục, thẻ cũ trong hàng đợi vẫn lưu được, đọc được cả câu trả lời AI dạng cũ. Chưa gọi API Claude/DeepSeek thật. |
 | Giọng đọc OpenAI TTS (0.10.0) | Đạt (03/12, node + Chrome headless, API giả lập) | 17 kiểm tra: đọc từ và câu ví dụ (bỏ bản dịch), cache không gọi API lần 2, lưu thẻ dùng lại âm thanh đã cache, 2 file mp3 + `[sound:]` ở mặt sau, key sai thì thẻ vẫn lưu và báo thiếu âm thanh, tắt lưu âm thanh, Anki tắt vẫn vào hàng đợi. Chưa gọi API OpenAI thật, chưa nghe thử trên extension thật. |
 | Tách từ đơn / cụm từ (0.11.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 10 kiểm tra: cụm → một dòng NP, nhãn tiếng Việt/tiếng Anh đổi đúng (cụm danh từ → NP, noun → NP với cụm, phrasal verb → PhrV), từ đơn vẫn nhiều từ loại, giải thích + ghi chú không lặp nghĩa ngắn, collocation, đọc được câu trả lời bản 0.10, mặt sau thẻ có Giải thích và Hay đi với. Popup "insufficient funds" hiện đủ IPA cả cụm. Chưa gọi API thật. |
+| Popup dưới từ vựng (0.14.1) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 8 kiểm tra: 1 từ → góc trên-trái của hộp ở góc dưới-phải của từ, không che dòng chữ, sau khi AI điền vẫn ở dưới; sát mép phải → dịch sang trái, vẫn ở dưới; sát đáy sau khi AI điền → lên trên từ, không che dòng; cụm dài vẫn ở giữa; thông báo gọn. Chưa thử trên Chrome thật. |
 | Bố cục hộp thoại theo độ dài (0.14.0) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 6 kiểm tra: 1 từ → bên phải chữ, ngang dòng, rộng 340px; 2 từ sát mép phải → sang bên trái chữ; cụm dài → rộng 510px, giữa màn hình; cụm dài sau khi AI điền → cao lên vẫn ở giữa; từ sát đáy màn hình sau khi AI điền → tự đẩy lên, không tràn; thông báo sau khi lưu cụm dài → gọn 340px, ở giữa. Chưa thử trên trang thật. |
 | Giảm chi phí giọng đọc (0.13.0) | Đạt (03/12, node + Chrome headless, Anki/OpenAI giả lập) | 23 kiểm tra: mặc định `tts-1`, không gửi câu hướng dẫn giọng (cả với `gpt-4o-mini-tts`); bộ đếm gọi API, số ký tự, lấy từ cache, đặt lại; lưu thẻ không gọi API, chỉ gắn âm thanh đã nghe (chỉ thuật ngữ, cả hai, hoặc không có gì); âm thanh nghe bằng model khác không bị dùng lại; tắt lưu âm thanh; không có key vẫn gắn được âm thanh đã nghe; hoàn tác, lỗi cập nhật thẻ, hàng đợi offline. Chưa thử với Anki và OpenAI thật. |
 | Lưu nhanh, gắn âm thanh sau (0.12.0) | Đạt (03/12, node + Chrome headless, Anki/OpenAI giả lập) | 21 kiểm tra: khi OpenAI còn đang tạo âm thanh thì lưu đã trả kết quả, thẻ vào Anki chỉ có chữ; sau đó 2× `storeMediaFile` → `updateNoteFields` đúng note, giữ nguyên các mục chữ; báo về hộp thoại (xong / lỗi key / thiếu một file / note đã bị xoá); Hoàn tác trước khi xong thì không cập nhật thẻ; tắt lưu âm thanh hoặc không có key thì không tạo; hàng đợi offline gắn âm thanh sau khi thêm, lỗi âm thanh không đưa thẻ vào hàng đợi lại. Toast trên Chrome: "đang thêm âm thanh…" → 🔊. Chưa thử với Anki và OpenAI thật. |
@@ -179,6 +180,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ### Đã làm
 
+- [x] Popup của 1–2 từ hiện ngay dưới từ vựng (lệch phải), không che dòng chữ đang đọc (0.14.1).
 - [x] Bố cục hộp thoại theo độ dài chữ bôi đen: 1–2 từ hiện cạnh phải chữ, cụm dài hiện to ở giữa màn hình, tự canh lại khi cao lên (0.14.0).
 - [x] Giảm chi phí giọng đọc: bỏ câu hướng dẫn giọng, lưu thẻ chỉ dùng âm thanh đã nghe, bộ đếm trong Options, mặc định `tts-1` (0.13.0).
 - [x] Lưu thẻ nhanh: thẻ vào Anki ngay, âm thanh gắn sau bằng `updateNoteFields`, không phải chờ OpenAI (0.12.0).
@@ -196,6 +198,10 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.14.1**
+  - Popup của 1–2 từ hạ xuống **ngay dưới từ vựng**: góc trên-trái của hộp nằm ở góc dưới-phải của chữ bôi đen, nên phần chữ phía sau từ trên cùng dòng không bị che (bản 0.14.0 đặt hộp ngang hàng với từ).
+  - Bên dưới không đủ chỗ (từ sát đáy màn hình, hoặc hộp cao lên sau khi AI điền) thì hộp lên phía trên từ, vẫn không che dòng chữ. Sát mép phải thì hộp dịch sang trái cho vừa màn hình.
 
 - **0.14.0**: bố cục hộp thoại tự thay đổi theo độ dài chữ bôi đen.
   - **1–2 từ**: hộp cỡ vừa (chiều rộng trong Options) hiện **bên phải** chữ, mép trên ngang dòng chữ. Hết chỗ bên phải thì sang bên trái, cửa sổ quá hẹp thì xuống dưới như trước.
