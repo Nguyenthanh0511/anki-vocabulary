@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Anki DevOps Saver",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Bôi đen thuật ngữ kỹ thuật → (tuỳ chọn) Claude/DeepSeek giải thích theo ngữ cảnh → lưu thẻ vào Anki qua AnkiConnect.",
   "permissions": [
     "contextMenus",

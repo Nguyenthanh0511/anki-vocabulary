@@ -103,9 +103,9 @@ async function handleExplain({ term, sentence }) {
   return parseExplain(text); // { ipa, pos, meaning, example, collocations, synonyms, antonyms }
 }
 
-// The card goes into Anki with text only and the dialog gets its answer at once; the mp3
-// files are made afterwards and added to the card (attachSounds), then the dialog's toast
-// is told the outcome ("save-audio"), if it is still open.
+// The card goes into Anki with text only and the dialog gets its answer at once; the sounds
+// already heard with 🔊 are then added to the card (attachSounds) and the dialog's toast is
+// told the outcome ("save-audio"), if it is still open. Saving never calls the TTS API.
 async function handleSave(input, sender) {
   const s = await loadSettings();
   let noteId;
@@ -118,7 +118,7 @@ async function handleSave(input, sender) {
   }
   // Anki is up: push anything saved while it was closed (not awaited, the dialog need not wait).
   flushQueue().catch(() => {});
-  const audioPending = wantsSounds(s, input);
+  const audioPending = await wantsSounds(s, input);
   if (audioPending) {
     attachSounds(s, noteId, input)
       .catch((e) => e.message || String(e))
@@ -176,17 +176,24 @@ function soundTexts({ term, example }) {
   return [["term", term], ["example", exampleEnglish(example)]].filter(([, t]) => t?.trim());
 }
 
-function wantsSounds(s, card) {
-  return !!(s.ttsSaveToCard && s.openaiApiKey && soundTexts(card).length);
+const ttsOpts = (s, text) => ({ model: s.ttsModel, voice: s.ttsVoice, text });
+
+// Is there a heard (cached) sound to put on this card? Only peeks, counts nothing.
+async function wantsSounds(s, card) {
+  if (!s.ttsSaveToCard) return false;
+  for (const [, text] of soundTexts(card)) if (await ttsCached(ttsOpts(s, text), { count: false })) return true;
+  return false;
 }
 
-// mp3 of the term and of the example, stored in Anki's media folder.
+// mp3 of the term and of the example, taken from the TTS cache (what was heard with 🔊)
+// and stored in Anki's media folder. A text never heard simply gets no sound.
 // Sound is a bonus: a failure leaves the card without it, never fails the save.
 async function cardSounds(s, card) {
   const out = { term: "", example: "", error: "" };
   for (const [k, text] of soundTexts(card)) {
     try {
-      const buf = await ttsAudio({ apiKey: s.openaiApiKey, model: s.ttsModel, voice: s.ttsVoice, text });
+      const buf = await ttsCached(ttsOpts(s, text));
+      if (!buf) continue;
       const filename = await ankiInvoke(s.ankiUrl, "storeMediaFile", {
         filename: ttsFileName(text.trim(), s),
         data: toBase64(buf)
@@ -202,7 +209,7 @@ async function cardSounds(s, card) {
 // Second step of a save: make the sounds, then rewrite the back of the card with them.
 // → error message ("" when every sound was added). Also used by flushQueue.
 async function attachSounds(s, noteId, card) {
-  if (!wantsSounds(s, card)) return "";
+  if (!(await wantsSounds(s, card))) return "";
   const sounds = await cardSounds(s, card);
   if (undone.has(noteId)) return "";
   if (sounds.term || sounds.example) {

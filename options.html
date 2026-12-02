@@ -167,9 +167,9 @@
         <div class="hint">Lưu trong <code>chrome.storage.local</code> trên máy này, chỉ gửi tới <code>api.openai.com</code>. Tạo key tại platform.openai.com.</div>
         <label for="ttsModel">Model</label>
         <select id="ttsModel" data-setting="ttsModel">
-          <option value="gpt-4o-mini-tts">gpt-4o-mini-tts (tự nhiên nhất, đọc theo hướng dẫn giọng Mỹ rõ ràng)</option>
-          <option value="tts-1">tts-1 (nhanh, rẻ)</option>
-          <option value="tts-1-hd">tts-1-hd (chất lượng cao hơn tts-1)</option>
+          <option value="tts-1">tts-1 (mặc định, nhanh, rẻ: tính theo số ký tự)</option>
+          <option value="tts-1-hd">tts-1-hd (chất lượng cao hơn tts-1, giá gấp đôi)</option>
+          <option value="gpt-4o-mini-tts">gpt-4o-mini-tts (tự nhiên hơn, tính theo token)</option>
         </select>
         <label for="ttsVoice">Giọng</label>
         <select id="ttsVoice" data-setting="ttsVoice">
@@ -185,9 +185,15 @@
         </select>
         <button id="ttsTest">🔊 Nghe thử</button>
         <div id="ttsTestResult" class="result"></div>
-        <label class="check"><input type="checkbox" id="ttsSaveToCard" data-setting="ttsSaveToCard"> Lưu âm thanh vào thẻ Anki (thuật ngữ và câu ví dụ)</label>
+        <label class="check"><input type="checkbox" id="ttsSaveToCard" data-setting="ttsSaveToCard"> Lưu vào thẻ Anki âm thanh đã nghe (thuật ngữ và câu ví dụ đã bấm 🔊)</label>
         <label class="check"><input type="checkbox" id="ttsAutoPlay" data-setting="ttsAutoPlay"> Tự đọc thuật ngữ khi mở hộp thoại</label>
-        <div class="hint">Mỗi từ chỉ gọi API một lần: âm thanh được giữ trên máy, bấm 🔊 rồi lưu thẻ dùng lại cùng một file. Lỗi giọng đọc không chặn việc lưu thẻ, thẻ chỉ thiếu âm thanh.</div>
+        <div class="hint">Lưu thẻ không gọi API: thẻ chỉ kèm âm thanh bạn đã nghe bằng 🔊 trong hộp thoại (muốn có âm thanh câu ví dụ thì bấm 🔊 cạnh câu ví dụ trước khi lưu).
+          Âm thanh được giữ trên máy, nên mỗi từ chỉ tốn tiền lần nghe đầu tiên. Đổi model hoặc giọng thì phải nghe lại mới có âm thanh mới.</div>
+
+        <h3>Bộ đếm</h3>
+        <p id="ttsStats">…</p>
+        <button id="ttsStatsReset">Đặt lại bộ đếm</button>
+        <div class="hint">"Gọi API" là số lần bị tính tiền; "lấy từ cache" là số lần nghe lại hoặc lưu thẻ mà không tốn tiền.</div>
       </section>
 
       <section data-cat="giao-dien" hidden>
