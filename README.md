@@ -6,14 +6,19 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 ## Cách dùng
 
 1. Bôi đen thuật ngữ, chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+T**.
-2. Hộp thoại nhỏ hiện ngay dưới chữ vừa bôi đen: thuật ngữ, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nhập nghĩa và một câu **ví dụ** (đều có thể bỏ trống), hoặc bấm **✨ AI** trong góc ô nghĩa để AI (Claude hoặc DeepSeek) điền nghĩa theo ngữ cảnh và đặt một câu ví dụ tiếng Anh kèm bản dịch. Nếu bạn đã gõ ví dụ, AI không ghi đè. Nút AI chỉ hiện khi đã nhập API key.
+2. Hộp thoại nhỏ hiện ngay dưới chữ vừa bôi đen: thuật ngữ kèm phiên âm IPA, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nội dung chia 3 tab, tab nào có nội dung thì có chấm xanh:
+   - **Nghĩa**: từ loại (mỗi dòng một loại, dòng đầu là loại đúng ngữ cảnh, vd `danh từ: vết đánh dấu`) và nghĩa / ghi chú.
+   - **Ví dụ**: một câu ví dụ tiếng Anh kèm bản dịch.
+   - **Đồng / Trái nghĩa**: mỗi dòng một từ dạng `mark /mɑːrk/ – đánh dấu`.
+
+   Mọi ô đều sửa được và có thể bỏ trống. Bấm **✨ AI** (cạnh nút Lưu) để AI (Claude hoặc DeepSeek) điền tất cả theo ngữ cảnh. AI chỉ điền vào ô còn trống, riêng ô nghĩa thì nối thêm. Từ không có trái nghĩa phù hợp thì AI để trống, không bịa. Nút AI chỉ hiện khi đã nhập API key.
 3. Bấm **Lưu vào Anki** (hoặc Ctrl+Enter). `Esc` hoặc ✕ để đóng. Hộp thoại che mất chữ? Giữ chuột trái ở tiêu đề hoặc chỗ trống bất kỳ (không phải ô nhập, nút bấm) rồi kéo sang chỗ khác.
 4. Hộp thoại thu thành thông báo nhỏ, tự tắt sau 4 giây. Bấm **Hoàn tác** nếu lưu nhầm (xoá thẻ khỏi Anki, hoặc khỏi hàng đợi nếu Anki đang tắt).
 
 Thẻ tạo trong deck `DevOps Vocab`:
 
 - **Mặt trước:** thuật ngữ.
-- **Mặt sau:** ghi chú/nghĩa, câu ví dụ, câu ngữ cảnh (thuật ngữ được in đậm ở cả hai câu), link nguồn.
+- **Mặt sau:** chia mục có tiêu đề: IPA, Từ loại (loại đúng ngữ cảnh in đậm), Nghĩa, Ví dụ, Đồng nghĩa, Trái nghĩa, Ngữ cảnh (thuật ngữ in đậm ở câu ví dụ và câu ngữ cảnh), link nguồn. Mục trống thì không hiện.
 - **Tag:** `devops` và `src::<tên miền>`, ví dụ `src::kubernetes.io`.
 
 **Anki đang tắt vẫn lưu được.** Nếu Anki chưa mở, thẻ được lưu tạm vào hàng đợi trên máy (số trên icon extension là số thẻ đang chờ). Extension tự đẩy các thẻ này vào Anki khi bạn lưu từ tiếp theo lúc Anki đang mở, khi Chrome khởi động, và cứ 2 phút một lần nếu còn thẻ chờ. Danh mục **Hàng đợi** trong trang Options có danh sách thẻ chờ, nút **Đồng bộ ngay** và nút xoá từng thẻ. Thẻ đã có sẵn trong deck sẽ bị bỏ qua khi đồng bộ.
@@ -86,7 +91,7 @@ Trang Options, danh mục **Giao diện**, chỉnh bằng thanh trượt và có
 |---|---|---|
 | Chiều rộng hộp thoại | 340px | 280–600px |
 | Cỡ chữ | 14px | 12–20px |
-| Chiều cao tối đa ô nghĩa / ô ví dụ | 220px / 120px | 100–500px / 60–300px |
+| Chiều cao tối đa ô nghĩa / các ô nhỏ (từ loại, ví dụ, đồng/trái nghĩa) | 220px / 120px | 100–500px / 60–300px |
 | Thông báo "Đã lưu" tự tắt sau | 4 giây | 2–15 giây |
 | Giao diện | Tự động theo hệ thống | Tự động / Sáng / Tối |
 | Nhớ vị trí đã kéo | tắt | Bật thì hộp thoại mở lại đúng chỗ kéo lần trước. Nút **Đặt lại vị trí** để quay về mở cạnh chữ bôi đen. |
@@ -141,13 +146,13 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Hộp thoại: hiển thị, Giải thích, Lưu, giao diện tối | Đạt | Code hộp thoại thật, chạy trong tab web thường. |
 | Trang Options | Đạt | Đổi nhà cung cấp thì đổi ô nhập tương ứng. |
 | Trang Options theo danh mục (0.8.0) | Đạt (02/12, Chrome headless, API giả lập) | Đủ 6 danh mục, chấm ● khi chưa lưu, Lưu ghi đủ cài đặt, Hoàn tác, giao diện hẹp. Chưa thử trên extension thật. |
+| Từ loại, đồng/trái nghĩa, popup chia tab (0.9.0) | Đạt (02/12, Chrome headless + node, AI giả lập) | 3 tab và chấm báo nội dung, sáng/tối, AI chỉ điền ô trống, Lưu gửi đủ trường, mặt sau thẻ chia mục, thẻ cũ trong hàng đợi vẫn lưu được, đọc được cả câu trả lời AI dạng cũ. Chưa gọi API Claude/DeepSeek thật. |
 | Menu chuột phải, phím tắt Alt+Shift+T | Đạt (01/12) | Thử tay trên Chrome thật. |
 | Lưu thẻ thật vào Anki | Đạt (01/12) | Anki + AnkiConnect + CORS thật trên Windows. Deck `DevOps Vocab` nhận thẻ với tag `devops`, `src::<tên miền>`. |
 | Hàng đợi offline (0.4.0) | Đạt (01/12) | Thử tay: tắt Anki → lưu từ → hộp thoại báo "đã lưu tạm", icon hiện `1`. Mở Anki → **Đồng bộ ngay** → thẻ vào deck, số trên icon biến mất. |
 
 ## Việc cần làm
 
-- [ ] Cập nhật ảnh chụp trang Options trong `docs/huong-dan-su-dung.html` theo bố cục danh mục (0.8.0).
 - [ ] Thiết kế và code icon cho extension:
   - Bộ icon cho thanh công cụ và trang extensions (16/32/48/128px), khai báo `icons` và `action.default_icon` trong `manifest.json`.
   - Icon nổi cạnh chữ mỗi khi bôi đen. Bấm vào thì mở hộp thoại lưu từ, giống phím tắt Alt+Shift+T.
@@ -159,6 +164,8 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ### Đã làm
 
+- [x] Cập nhật ảnh chụp trang Options trong `docs/huong-dan-su-dung.html` theo bố cục danh mục: Kết nối, Thẻ Anki, AI (0.9.0).
+- [x] Hiện từ loại (dịch ngắn), đồng nghĩa và trái nghĩa có IPA; popup chia tab Nghĩa / Ví dụ / Đồng-Trái nghĩa (0.9.0).
 - [x] Sửa lỗi `importScripts ... lib/settings.js failed to load` khi nạp service worker (0.8.0).
 - [x] Tổ chức lại trang Options theo danh mục, một nút Lưu chung (0.8.0).
 - [x] Chỉnh giao diện hộp thoại trong trang Options: chiều rộng, cỡ chữ, chiều cao ô, sáng/tối, thời gian thông báo, nhớ vị trí đã kéo, có xem trước (0.7.0).
@@ -169,6 +176,15 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.9.0**
+  - Popup chia 3 tab: **Nghĩa** (từ loại + nghĩa), **Ví dụ**, **Đồng / Trái nghĩa**. Tab có nội dung có chấm xanh. Phiên âm IPA hiện cạnh thuật ngữ, sửa được.
+  - **Từ loại**: loại đúng ngữ cảnh ở dòng đầu, thêm tối đa 2 loại phổ biến khác, mỗi loại dịch vài từ.
+  - **Đồng nghĩa / trái nghĩa** theo nghĩa trong ngữ cảnh, mỗi từ kèm IPA và nghĩa ngắn. Không có trái nghĩa phù hợp thì để trống.
+  - AI trả lời dạng JSON có cấu trúc (Claude: structured outputs; DeepSeek: JSON mode), một lần gọi điền cả 6 ô. Vẫn đọc được câu trả lời dạng văn bản cũ.
+  - Nút **✨ AI** chuyển xuống cạnh nút Lưu để dùng được ở mọi tab.
+  - Mặt sau thẻ chia mục có tiêu đề. Hàng đợi offline giữ đủ các trường mới.
+  - Thanh trượt "Chiều cao tối đa ô ví dụ" đổi tên thành "các ô nhỏ" (áp dụng cho từ loại, ví dụ, đồng/trái nghĩa).
 
 - **0.8.0**
   - Trang Options chia theo danh mục với menu bên trái (Kết nối, Thẻ Anki, AI, Giao diện, Hàng đợi, Giới thiệu). Màn hình hẹp thì menu thành hàng tab.

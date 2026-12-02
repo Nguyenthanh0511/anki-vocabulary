@@ -89,7 +89,7 @@
   // onDrop(left, top) gets the final position, e.g. to remember it.
   function makeDraggable(host, el, onDrag, onDrop) {
     el.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest("textarea, button, a")) return;
+      if (e.button !== 0 || e.target.closest("textarea, input, button, a")) return;
       const r = host.getBoundingClientRect();
       const sx = e.clientX;
       const sy = e.clientY;
@@ -146,8 +146,12 @@
 
     const $ = (sel) => root.querySelector(sel);
     const box = $(".box");
+    const ipa = $("#ipa");
+    const pos = $("#pos");
     const note = $("#note");
     const example = $("#example");
+    const synonyms = $("#synonyms");
+    const antonyms = $("#antonyms");
     const status = $(".status");
     const chip = $(".chip");
     const explainBtn = $(".ai");
@@ -181,16 +185,16 @@
       status.textContent = text;
       status.className = "status err";
     };
-    const growOne = (el, max) => {
-      el.style.height = "auto";
-      el.style.height = Math.min(el.scrollHeight + 2, max) + "px";
-    };
+    // Auto-grow the textareas of the visible tab (hidden ones measure 0).
     const grow = () => {
-      growOne(note, ui.noteMaxHeight);
-      growOne(example, ui.exampleMaxHeight);
+      for (const el of root.querySelectorAll(".pane:not([hidden]) textarea")) {
+        el.style.height = "auto";
+        const max = el === note ? ui.noteMaxHeight : ui.exampleMaxHeight;
+        el.style.height = Math.min(el.scrollHeight + 2, max) + "px";
+      }
     };
-    note.addEventListener("input", grow);
-    example.addEventListener("input", grow);
+    root.addEventListener("input", grow);
+    const tabs = UI.setupTabs(root, grow);
 
     send({ type: "anki-status" }).then((res) => {
       const st = res?.result;
@@ -218,9 +222,19 @@
       explainBtn.disabled = false;
       explainBtn.textContent = "✨ AI";
       if (res?.ok) {
-        const { meaning, example: ex } = res.result;
-        if (meaning) note.value = note.value.trim() ? `${note.value.trim()}\n${meaning}` : meaning;
-        if (ex && !example.value.trim()) example.value = ex; // keep an example the user typed
+        const r = res.result;
+        if (r.meaning) note.value = note.value.trim() ? `${note.value.trim()}\n${r.meaning}` : r.meaning;
+        // Other fields: only fill what the user left empty.
+        const fill = (el, v) => {
+          if (v && !el.value.trim()) el.value = v;
+        };
+        fill(ipa, r.ipa);
+        fill(pos, r.pos);
+        fill(example, r.example);
+        fill(synonyms, r.synonyms);
+        fill(antonyms, r.antonyms);
+        if (!r.antonyms && !antonyms.value.trim()) antonyms.placeholder = "Không có từ trái nghĩa phù hợp.";
+        tabs.refreshDots();
         grow();
       } else {
         setStatus(res?.error || "Lỗi không xác định");
@@ -235,8 +249,12 @@
       const res = await send({
         type: "save",
         term,
+        ipa: ipa.value,
+        pos: pos.value,
         note: note.value,
         example: example.value,
+        synonyms: synonyms.value,
+        antonyms: antonyms.value,
         sentence,
         url: location.href,
         title: document.title

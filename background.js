@@ -96,7 +96,7 @@ async function handleExplain({ term, sentence }) {
     s.provider === "deepseek"
       ? await explainWithDeepSeek({ apiKey: s.deepseekApiKey, model: s.deepseekModel, term, sentence })
       : await explainWithClaude({ apiKey: s.anthropicApiKey, model: s.claudeModel, term, sentence });
-  return splitExample(text); // { meaning, example }
+  return parseExplain(text); // { ipa, pos, meaning, example, synonyms, antonyms }
 }
 
 async function handleSave(input) {
@@ -133,7 +133,8 @@ async function handleUndo({ noteId, queueId }) {
 }
 
 // Also used by flushQueue (lib/queue.js).
-async function addCardToAnki(s, { term, note, example, sentence, url, title }) {
+async function addCardToAnki(s, card) {
+  const { term, url } = card;
   await ankiInvoke(s.ankiUrl, "createDeck", { deck: s.deckName });
 
   const tags = s.baseTags.split(/[\s,]+/).filter(Boolean);
@@ -146,7 +147,7 @@ async function addCardToAnki(s, { term, note, example, sentence, url, title }) {
       modelName: s.modelName,
       fields: {
         [s.frontField]: escapeHtml(term),
-        [s.backField]: buildBack({ term, note, example, sentence, url, title })
+        [s.backField]: buildBack(card)
       },
       tags,
       options: { allowDuplicate: false, duplicateScope: "deck" }
@@ -162,17 +163,28 @@ function hostTag(url) {
   }
 }
 
-function buildBack({ term, note, example, sentence, url, title }) {
+// Back of the card: one titled section per part, in the order of the dialog tabs.
+// Fields missing on old queued cards are simply skipped.
+function buildBack({ term, ipa, pos, note, example, synonyms, antonyms, sentence, url, title }) {
+  const termHtml = escapeHtml(term);
+  const lines = (text) => escapeHtml(text.trim()).replace(/\n/g, "<br>");
   const parts = [];
-  if (note?.trim()) parts.push(escapeHtml(note.trim()).replace(/\n/g, "<br>"));
-  if (example?.trim()) {
-    parts.push(`Ví dụ: ${boldTerm(escapeHtml(example.trim()), escapeHtml(term)).replace(/\n/g, "<br>")}`);
+  const section = (heading, html) =>
+    parts.push(`<div style="font-size:.75em;opacity:.65;text-transform:uppercase;letter-spacing:.04em">${heading}</div>${html}`);
+
+  if (ipa?.trim()) parts.push(escapeHtml(ipa.trim()));
+  if (pos?.trim()) {
+    // First line = the part of speech used in the context sentence, in bold.
+    const [first, ...rest] = pos.trim().split("\n").map((l) => escapeHtml(l.trim())).filter(Boolean);
+    section("Từ loại", [`<b>${first}</b>`, ...rest].join("<br>"));
   }
-  if (sentence?.trim()) parts.push(`<i>${boldTerm(escapeHtml(sentence.trim()), escapeHtml(term))}</i>`);
+  if (note?.trim()) section("Nghĩa", lines(note));
+  if (example?.trim()) section("Ví dụ", boldTerm(lines(example), termHtml));
+  if (synonyms?.trim()) section("Đồng nghĩa", lines(synonyms));
+  if (antonyms?.trim()) section("Trái nghĩa", lines(antonyms));
+  if (sentence?.trim()) section("Ngữ cảnh", `<i>${boldTerm(escapeHtml(sentence.trim()), termHtml)}</i>`);
   if (url) {
-    parts.push(
-      `<small><a href="${escapeHtml(url)}">${escapeHtml(title || hostTag(url) || url)}</a></small>`
-    );
+    parts.push(`<small><a href="${escapeHtml(url)}">${escapeHtml(title || hostTag(url) || url)}</a></small>`);
   }
   return parts.join("<hr>");
 }

@@ -18,7 +18,11 @@ const SAMPLE = {
   note:
     "Vết đánh dấu node (taint)\nĐánh dấu một node để từ chối các pod không có toleration tương ứng.\n" +
     "Dùng để dành node riêng cho một loại workload, ví dụ node GPU.\n/teɪnt/",
-  example: "We added a taint to the GPU nodes. (Chúng tôi thêm taint vào các node GPU.)"
+  example: "We added a taint to the GPU nodes. (Chúng tôi thêm taint vào các node GPU.)",
+  ipa: "/teɪnt/",
+  pos: "danh từ: vết đánh dấu (node)\nđộng từ: đánh dấu, làm hỏng",
+  synonyms: "mark /mɑːrk/ – đánh dấu\nflag /flæɡ/ – gắn cờ",
+  antonyms: "toleration /ˌtɒləˈreɪʃn/ – sự chấp nhận (taint)"
 };
 
 function buildPreview() {
@@ -32,9 +36,9 @@ function buildPreview() {
   const ctx = dlg.querySelector(".ctx");
   UI.fillContext(ctx, SAMPLE.sentence, SAMPLE.term);
   ctx.addEventListener("click", () => ctx.classList.toggle("open"));
-  dlg.querySelector("#note").value = SAMPLE.note;
-  dlg.querySelector("#example").value = SAMPLE.example;
-  for (const t of dlg.querySelectorAll("textarea")) t.addEventListener("input", growPreview);
+  for (const k of ["ipa", "pos", "note", "example", "synonyms", "antonyms"]) dlg.querySelector("#" + k).value = SAMPLE[k];
+  dlg.addEventListener("input", growPreview);
+  UI.setupTabs(dlg, growPreview).refreshDots();
 
   const toastHost = document.createElement("div");
   const tr = toastHost.attachShadow({ mode: "open" });
@@ -49,9 +53,9 @@ const preview = buildPreview();
 // Same auto-grow as the real dialog, so the max-height sliders show their effect.
 function growPreview() {
   const ui = uiSettings(collect());
-  for (const [sel, max] of [["#note", ui.noteMaxHeight], ["#example", ui.exampleMaxHeight]]) {
-    const el = preview.dlg.querySelector(sel);
+  for (const el of preview.dlg.querySelectorAll(".pane:not([hidden]) textarea")) {
     el.style.height = "auto";
+    const max = el.id === "note" ? ui.noteMaxHeight : ui.exampleMaxHeight;
     el.style.height = Math.min(el.scrollHeight + 2, max) + "px";
   }
 }

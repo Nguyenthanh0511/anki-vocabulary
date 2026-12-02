@@ -125,7 +125,7 @@
       <!-- ================= AI ================= -->
       <section data-cat="ai" hidden>
         <h1>AI giải thích nghĩa</h1>
-        <p class="lead">Tuỳ chọn. Có API key thì hộp thoại hiện nút ✨ AI để điền nghĩa và câu ví dụ theo ngữ cảnh.</p>
+        <p class="lead">Tuỳ chọn. Có API key thì hộp thoại hiện nút ✨ AI để điền từ loại, nghĩa, câu ví dụ, đồng nghĩa và trái nghĩa theo ngữ cảnh.</p>
         <label for="provider">Nhà cung cấp</label>
         <select id="provider" data-setting="provider">
           <option value="claude">Claude (Anthropic)</option>
@@ -168,7 +168,7 @@
           <input type="range" id="fontSize" data-setting="fontSize" data-unit="px"><output id="fontSizeOut"></output>
           <label for="noteMaxHeight">Chiều cao tối đa ô nghĩa</label>
           <input type="range" id="noteMaxHeight" data-setting="noteMaxHeight" data-unit="px"><output id="noteMaxHeightOut"></output>
-          <label for="exampleMaxHeight">Chiều cao tối đa ô ví dụ</label>
+          <label for="exampleMaxHeight" title="Ô từ loại, ví dụ, đồng nghĩa, trái nghĩa">Chiều cao tối đa các ô nhỏ</label>
           <input type="range" id="exampleMaxHeight" data-setting="exampleMaxHeight" data-unit="px"><output id="exampleMaxHeightOut"></output>
           <label for="toastSeconds">Thông báo "Đã lưu" tự tắt sau</label>
           <input type="range" id="toastSeconds" data-setting="toastSeconds" data-unit=" giây"><output id="toastSecondsOut"></output>
