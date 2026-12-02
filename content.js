@@ -127,7 +127,7 @@
     });
   }
 
-  function openDialog({ selectionText, autoExplain, canExplain, ui: uiIn }) {
+  function openDialog({ selectionText, autoExplain, canExplain, canSpeak, autoSpeak, ui: uiIn }) {
     const ui = { ...UI_FALLBACK, ...uiIn };
     document.getElementById("anki-devops-saver-host")?.remove();
     const { term, sentence, rect } = getSelectionInfo(selectionText);
@@ -162,6 +162,8 @@
     UI.fillContext(ctx, sentence, term);
     ctx.addEventListener("click", () => ctx.classList.add("open"));
     if (!canExplain) explainBtn.remove(); // no API key: keep the box clean
+    const speakBtns = [...root.querySelectorAll(".spk")];
+    if (!canSpeak) speakBtns.forEach((b) => b.remove()); // no OpenAI key
 
     // Once dragged (or opened at a remembered spot) the popup and its toast stay there.
     let moved = false;
@@ -241,6 +243,25 @@
       }
     }
 
+    // 🔊: the service worker fetches (or reuses) the mp3 and plays it off-page.
+    async function speak(btn) {
+      const kind = btn.dataset.say;
+      const text = kind === "term" ? term : example.value;
+      if (!text.trim()) {
+        setStatus("Chưa có câu ví dụ để đọc.");
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = kind === "term" ? "…" : "🔊 Đang tải…";
+      setStatus("");
+      const res = await send({ type: "speak", text, kind });
+      btn.disabled = false;
+      btn.textContent = label;
+      if (!res?.ok) setStatus(res?.error || "Không đọc được");
+    }
+    for (const b of speakBtns) b.addEventListener("click", () => speak(b));
+
     async function save() {
       if (saveBtn.disabled) return;
       saveBtn.disabled = true;
@@ -269,7 +290,9 @@
       showToast(
         r.queued
           ? { icon: "⏱", cls: "warn", text: `Anki tắt · đã lưu tạm “${term}” (${r.pending} thẻ chờ)`, undo: { queueId: r.queueId } }
-          : { icon: "✓", cls: "ok", text: `Đã lưu “${term}”`, undo: { noteId: r.noteId } }
+          : r.audioError
+            ? { icon: "✓", cls: "warn", text: `Đã lưu “${term}”, thiếu âm thanh: ${r.audioError}`, undo: { noteId: r.noteId } }
+            : { icon: "✓", cls: "ok", text: `Đã lưu “${term}”`, undo: { noteId: r.noteId } }
       );
     }
 
@@ -305,6 +328,7 @@
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save();
     });
     note.focus({ preventScroll: true });
+    if (autoSpeak && canSpeak && !closed) speak(speakBtns[0]);
     if (autoExplain && canExplain && !closed) explain();
   }
 })();

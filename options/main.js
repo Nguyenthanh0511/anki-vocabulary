@@ -3,6 +3,7 @@
 import { init, onShow } from "./core.js";
 import "./connection.js";
 import "./ai.js";
+import "./voice.js";
 import { onShowAppearance } from "./appearance.js";
 import { renderQueue } from "./queue.js";
 import { renderShortcut } from "./about.js";

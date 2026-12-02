@@ -82,6 +82,7 @@
       <a href="#ket-noi"><span>🔌</span><span class="label">Kết nối</span><span class="dirty" hidden>●</span></a>
       <a href="#the-anki"><span>🗂</span><span class="label">Thẻ Anki</span><span class="dirty" hidden>●</span></a>
       <a href="#ai"><span>✨</span><span class="label">AI</span><span class="dirty" hidden>●</span></a>
+      <a href="#giong-doc"><span>🔊</span><span class="label">Giọng đọc</span><span class="dirty" hidden>●</span></a>
       <a href="#giao-dien"><span>🎨</span><span class="label">Giao diện</span><span class="dirty" hidden>●</span></a>
       <a href="#hang-doi"><span>⏱</span><span class="label">Hàng đợi</span><span class="count" id="queueCount"></span></a>
       <a href="#gioi-thieu"><span>ℹ️</span><span class="label">Giới thiệu</span></a>
@@ -158,6 +159,37 @@
       </section>
 
       <!-- ================= Giao diện ================= -->
+      <section data-cat="giong-doc" hidden>
+        <h1>Giọng đọc</h1>
+        <p class="lead">Tuỳ chọn. Có OpenAI API key thì hộp thoại có nút 🔊 đọc thuật ngữ và câu ví dụ bằng OpenAI TTS, và thẻ Anki có thể kèm file âm thanh.</p>
+        <label for="openaiApiKey">OpenAI API key</label>
+        <input type="password" id="openaiApiKey" data-setting="openaiApiKey" placeholder="sk-..." autocomplete="off">
+        <div class="hint">Lưu trong <code>chrome.storage.local</code> trên máy này, chỉ gửi tới <code>api.openai.com</code>. Tạo key tại platform.openai.com.</div>
+        <label for="ttsModel">Model</label>
+        <select id="ttsModel" data-setting="ttsModel">
+          <option value="gpt-4o-mini-tts">gpt-4o-mini-tts (tự nhiên nhất, đọc theo hướng dẫn giọng Mỹ rõ ràng)</option>
+          <option value="tts-1">tts-1 (nhanh, rẻ)</option>
+          <option value="tts-1-hd">tts-1-hd (chất lượng cao hơn tts-1)</option>
+        </select>
+        <label for="ttsVoice">Giọng</label>
+        <select id="ttsVoice" data-setting="ttsVoice">
+          <option value="coral">coral (nữ, ấm)</option>
+          <option value="sage">sage (nữ, nhẹ)</option>
+          <option value="nova">nova (nữ, tươi)</option>
+          <option value="shimmer">shimmer (nữ, trong)</option>
+          <option value="alloy">alloy (trung tính)</option>
+          <option value="ash">ash (nam, rõ)</option>
+          <option value="echo">echo (nam, nhẹ)</option>
+          <option value="onyx">onyx (nam, trầm)</option>
+          <option value="fable">fable (giọng Anh)</option>
+        </select>
+        <button id="ttsTest">🔊 Nghe thử</button>
+        <div id="ttsTestResult" class="result"></div>
+        <label class="check"><input type="checkbox" id="ttsSaveToCard" data-setting="ttsSaveToCard"> Lưu âm thanh vào thẻ Anki (thuật ngữ và câu ví dụ)</label>
+        <label class="check"><input type="checkbox" id="ttsAutoPlay" data-setting="ttsAutoPlay"> Tự đọc thuật ngữ khi mở hộp thoại</label>
+        <div class="hint">Mỗi từ chỉ gọi API một lần: âm thanh được giữ trên máy, bấm 🔊 rồi lưu thẻ dùng lại cùng một file. Lỗi giọng đọc không chặn việc lưu thẻ, thẻ chỉ thiếu âm thanh.</div>
+      </section>
+
       <section data-cat="giao-dien" hidden>
         <h1>Giao diện hộp thoại</h1>
         <p class="lead">Kéo thanh trượt để xem trước ngay bên dưới. Bấm <b>Lưu cài đặt</b> thì lần mở hộp thoại tiếp theo sẽ dùng giao diện mới.</p>
