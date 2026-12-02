@@ -7,8 +7,12 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 
 1. Bôi đen thuật ngữ, chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+T**.
 2. Hộp thoại nhỏ hiện ngay dưới chữ vừa bôi đen: thuật ngữ kèm phiên âm IPA, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nội dung chia 3 tab, tab nào có nội dung thì có chấm xanh:
-   - **Nghĩa**: từ loại (mỗi dòng một loại, dòng đầu là loại đúng ngữ cảnh, vd `N: vết đánh dấu`) và nghĩa / ghi chú. Từ loại viết tắt: **N** danh từ (cả cụm danh từ), **V** động từ, **Adj** tính từ, **Adv** trạng từ, **Prep** giới từ, **Pron** đại từ, **Conj** liên từ, **Det** từ hạn định, **Interj** thán từ, **Abbr** từ viết tắt.
-   - **Ví dụ**: một câu ví dụ tiếng Anh kèm bản dịch.
+   - **Nghĩa**: dòng loại từ kèm nghĩa ngắn, rồi ô **giải thích** (tối đa 2 câu, thêm 1 dòng ghi chú ngữ cảnh kỹ thuật như `Cloud: …` nếu có).
+     - **Từ đơn**: mỗi dòng một từ loại, dòng đầu là loại đúng ngữ cảnh, vd `N: vết đánh dấu` / `V: đánh dấu`.
+     - **Cụm từ**: chỉ **một dòng** cho cả cụm, vd `NP: không đủ tiền (số dư)`, không liệt kê từ loại của từng chữ trong cụm. IPA có cho cả cụm.
+     - Nhãn từ đơn: **N** danh từ, **V** động từ, **Adj** tính từ, **Adv** trạng từ, **Prep** giới từ, **Pron** đại từ, **Conj** liên từ, **Det** từ hạn định, **Interj** thán từ, **Abbr** từ viết tắt.
+     - Nhãn cụm từ: **NP** cụm danh từ, **VP** cụm động từ, **PhrV** phrasal verb (vd `roll back`), **AdjP** cụm tính từ, **AdvP** cụm trạng từ, **PrepP** cụm giới từ, **Idiom** thành ngữ.
+   - **Ví dụ**: một câu ví dụ tiếng Anh kèm bản dịch. Với cụm từ có thêm mục **Hay đi với**: 2–3 cụm hay dùng (collocation), vd `due to insufficient funds`.
    - **Đồng / Trái nghĩa**: mỗi dòng một từ dạng `mark /mɑːrk/ – đánh dấu`.
 
    Có OpenAI API key (danh mục **Giọng đọc**) thì có nút **🔊** cạnh thuật ngữ để nghe phát âm, và nút **🔊 Nghe câu ví dụ** trong tab Ví dụ (chỉ đọc phần tiếng Anh, bỏ bản dịch trong ngoặc).
@@ -20,7 +24,7 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 Thẻ tạo trong deck `DevOps Vocab`:
 
 - **Mặt trước:** thuật ngữ.
-- **Mặt sau:** chia mục có tiêu đề: IPA, Từ loại (loại đúng ngữ cảnh in đậm), Nghĩa, Ví dụ, Đồng nghĩa, Trái nghĩa, Ngữ cảnh (thuật ngữ in đậm ở câu ví dụ và câu ngữ cảnh), link nguồn. Mục trống thì không hiện. Nếu bật lưu âm thanh, cạnh IPA và câu ví dụ có file mp3 (`[sound:...]`), nghe được khi ôn trong Anki và AnkiDroid.
+- **Mặt sau:** chia mục có tiêu đề: IPA, Từ loại (loại đúng ngữ cảnh in đậm), Giải thích, Ví dụ, Hay đi với, Đồng nghĩa, Trái nghĩa, Ngữ cảnh (thuật ngữ in đậm ở câu ví dụ và câu ngữ cảnh), link nguồn. Mục trống thì không hiện. Nếu bật lưu âm thanh, cạnh IPA và câu ví dụ có file mp3 (`[sound:...]`), nghe được khi ôn trong Anki và AnkiDroid.
 - **Tag:** `devops` và `src::<tên miền>`, ví dụ `src::kubernetes.io`.
 
 **Anki đang tắt vẫn lưu được.** Nếu Anki chưa mở, thẻ được lưu tạm vào hàng đợi trên máy (số trên icon extension là số thẻ đang chờ). Extension tự đẩy các thẻ này vào Anki khi bạn lưu từ tiếp theo lúc Anki đang mở, khi Chrome khởi động, và cứ 2 phút một lần nếu còn thẻ chờ. Danh mục **Hàng đợi** trong trang Options có danh sách thẻ chờ, nút **Đồng bộ ngay** và nút xoá từng thẻ. Thẻ đã có sẵn trong deck sẽ bị bỏ qua khi đồng bộ.
@@ -153,6 +157,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Trang Options theo danh mục (0.8.0) | Đạt (02/12, Chrome headless, API giả lập) | Đủ 6 danh mục, chấm ● khi chưa lưu, Lưu ghi đủ cài đặt, Hoàn tác, giao diện hẹp. Chưa thử trên extension thật. |
 | Từ loại, đồng/trái nghĩa, popup chia tab (0.9.0) | Đạt (02/12, Chrome headless + node, AI giả lập) | 3 tab và chấm báo nội dung, sáng/tối, AI chỉ điền ô trống, Lưu gửi đủ trường, mặt sau thẻ chia mục, thẻ cũ trong hàng đợi vẫn lưu được, đọc được cả câu trả lời AI dạng cũ. Chưa gọi API Claude/DeepSeek thật. |
 | Giọng đọc OpenAI TTS (0.10.0) | Đạt (03/12, node + Chrome headless, API giả lập) | 17 kiểm tra: đọc từ và câu ví dụ (bỏ bản dịch), cache không gọi API lần 2, lưu thẻ dùng lại âm thanh đã cache, 2 file mp3 + `[sound:]` ở mặt sau, key sai thì thẻ vẫn lưu và báo thiếu âm thanh, tắt lưu âm thanh, Anki tắt vẫn vào hàng đợi. Chưa gọi API OpenAI thật, chưa nghe thử trên extension thật. |
+| Tách từ đơn / cụm từ (0.11.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 10 kiểm tra: cụm → một dòng NP, nhãn tiếng Việt/tiếng Anh đổi đúng (cụm danh từ → NP, noun → NP với cụm, phrasal verb → PhrV), từ đơn vẫn nhiều từ loại, giải thích + ghi chú không lặp nghĩa ngắn, collocation, đọc được câu trả lời bản 0.10, mặt sau thẻ có Giải thích và Hay đi với. Popup "insufficient funds" hiện đủ IPA cả cụm. Chưa gọi API thật. |
 | Menu chuột phải, phím tắt Alt+Shift+T | Đạt (01/12) | Thử tay trên Chrome thật. |
 | Lưu thẻ thật vào Anki | Đạt (01/12) | Anki + AnkiConnect + CORS thật trên Windows. Deck `DevOps Vocab` nhận thẻ với tag `devops`, `src::<tên miền>`. |
 | Hàng đợi offline (0.4.0) | Đạt (01/12) | Thử tay: tắt Anki → lưu từ → hộp thoại báo "đã lưu tạm", icon hiện `1`. Mở Anki → **Đồng bộ ngay** → thẻ vào deck, số trên icon biến mất. |
@@ -165,6 +170,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ### Đã làm
 
+- [x] Tách từ đơn và cụm từ: cụm chỉ một nhãn (NP, VP, PhrV…), IPA cả cụm, ô giải thích ngắn gọn, thêm mục Hay đi với (0.11.0).
 - [x] Giọng đọc bằng **OpenAI TTS**: nút 🔊 đọc thuật ngữ và câu ví dụ, lưu mp3 vào thẻ Anki, cache âm thanh, danh mục Giọng đọc trong Options (0.10.0).
 - [x] Cập nhật ảnh chụp trang Options trong `docs/huong-dan-su-dung.html` theo bố cục danh mục: Kết nối, Thẻ Anki, AI (0.9.0).
 - [x] Hiện từ loại (dịch ngắn), đồng nghĩa và trái nghĩa có IPA; popup chia tab Nghĩa / Ví dụ / Đồng-Trái nghĩa (0.9.0).
@@ -178,6 +184,12 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.11.0**
+  - AI phân biệt **từ đơn** và **cụm từ**. Cụm từ chỉ có một dòng nhãn cho cả cụm (**NP**, **VP**, **PhrV**, **AdjP**, **AdvP**, **PrepP**, **Idiom**) thay vì liệt kê từ loại của từng chữ trong cụm (trước đây "insufficient funds" hiện "Adj: không đủ / N: thiếu tiền", dễ gây hiểu nhầm).
+  - IPA có cho cả cụm từ. Ô IPA tự giãn theo độ dài, tiêu đề tự xuống dòng khi chật.
+  - Nghĩa ngắn chỉ nằm ở dòng loại từ. Ô dưới đổi thành **Giải thích**: tối đa 2 câu và 1 dòng ghi chú ngữ cảnh kỹ thuật (`Cloud: …`, `Kubernetes: …`).
+  - Mục mới **Hay đi với** (2–3 collocation) trong tab Ví dụ, cho cụm từ. Mặt sau thẻ có thêm mục Hay đi với, mục Nghĩa đổi tên thành Giải thích. Hàng đợi offline giữ trường mới.
 
 - **0.10.1**
   - Từ loại hiện bằng chữ viết tắt (N, V, Adj, Adv, Prep, Pron, Conj, Det, Interj, Abbr) thay cho "danh từ", "cụm danh từ"... Claude bị ràng buộc theo danh sách này; câu trả lời của DeepSeek hoặc dạng cũ ghi đầy đủ cũng được đổi sang chữ viết tắt.

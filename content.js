@@ -147,11 +147,16 @@
     const $ = (sel) => root.querySelector(sel);
     const box = $(".box");
     const ipa = $("#ipa");
+    // The IPA box is as wide as its text, so a phrase's IPA is not cut (the header wraps).
+    const fitIpa = () => (ipa.size = Math.max(6, ipa.value.length + 1));
+    ipa.addEventListener("input", fitIpa);
+    fitIpa();
     const pos = $("#pos");
     const note = $("#note");
     const example = $("#example");
     const synonyms = $("#synonyms");
     const antonyms = $("#antonyms");
+    const colloc = $("#colloc");
     const status = $(".status");
     const chip = $(".chip");
     const explainBtn = $(".ai");
@@ -235,6 +240,8 @@
         fill(example, r.example);
         fill(synonyms, r.synonyms);
         fill(antonyms, r.antonyms);
+        fill(colloc, r.collocations);
+        fitIpa();
         if (!r.antonyms && !antonyms.value.trim()) antonyms.placeholder = "Không có từ trái nghĩa phù hợp.";
         tabs.refreshDots();
         grow();
@@ -276,6 +283,7 @@
         example: example.value,
         synonyms: synonyms.value,
         antonyms: antonyms.value,
+        collocations: colloc.value,
         sentence,
         url: location.href,
         title: document.title

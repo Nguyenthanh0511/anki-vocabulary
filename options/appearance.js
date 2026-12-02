@@ -16,8 +16,8 @@ const SAMPLE = {
   term: "taint",
   sentence: "A taint allows a node to repel a set of pods that do not tolerate it.",
   note:
-    "Vết đánh dấu node (taint)\nĐánh dấu một node để từ chối các pod không có toleration tương ứng.\n" +
-    "Dùng để dành node riêng cho một loại workload, ví dụ node GPU.\n/teɪnt/",
+    "Đánh dấu một node để từ chối các pod không có toleration tương ứng.\n" +
+    "Kubernetes: dùng để dành node riêng cho một loại workload, ví dụ node GPU.",
   example: "We added a taint to the GPU nodes. (Chúng tôi thêm taint vào các node GPU.)",
   ipa: "/teɪnt/",
   pos: "N: vết đánh dấu (node)\nV: đánh dấu, làm hỏng",
@@ -37,6 +37,7 @@ function buildPreview() {
   UI.fillContext(ctx, SAMPLE.sentence, SAMPLE.term);
   ctx.addEventListener("click", () => ctx.classList.toggle("open"));
   for (const k of ["ipa", "pos", "note", "example", "synonyms", "antonyms"]) dlg.querySelector("#" + k).value = SAMPLE[k];
+  dlg.querySelector("#colloc").value = "";
   dlg.addEventListener("input", growPreview);
   UI.setupTabs(dlg, growPreview).refreshDots();
 
