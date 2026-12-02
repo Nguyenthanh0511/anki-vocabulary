@@ -7,7 +7,7 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 
 1. Bôi đen thuật ngữ, chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+T**.
 2. Hộp thoại nhỏ hiện ngay dưới chữ vừa bôi đen: thuật ngữ kèm phiên âm IPA, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nội dung chia 3 tab, tab nào có nội dung thì có chấm xanh:
-   - **Nghĩa**: từ loại (mỗi dòng một loại, dòng đầu là loại đúng ngữ cảnh, vd `danh từ: vết đánh dấu`) và nghĩa / ghi chú.
+   - **Nghĩa**: từ loại (mỗi dòng một loại, dòng đầu là loại đúng ngữ cảnh, vd `N: vết đánh dấu`) và nghĩa / ghi chú. Từ loại viết tắt: **N** danh từ (cả cụm danh từ), **V** động từ, **Adj** tính từ, **Adv** trạng từ, **Prep** giới từ, **Pron** đại từ, **Conj** liên từ, **Det** từ hạn định, **Interj** thán từ, **Abbr** từ viết tắt.
    - **Ví dụ**: một câu ví dụ tiếng Anh kèm bản dịch.
    - **Đồng / Trái nghĩa**: mỗi dòng một từ dạng `mark /mɑːrk/ – đánh dấu`.
 
@@ -178,6 +178,9 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.10.1**
+  - Từ loại hiện bằng chữ viết tắt (N, V, Adj, Adv, Prep, Pron, Conj, Det, Interj, Abbr) thay cho "danh từ", "cụm danh từ"... Claude bị ràng buộc theo danh sách này; câu trả lời của DeepSeek hoặc dạng cũ ghi đầy đủ cũng được đổi sang chữ viết tắt.
 
 - **0.10.0**
   - Giọng đọc bằng **OpenAI TTS**: nút 🔊 cạnh thuật ngữ và nút **Nghe câu ví dụ** trong tab Ví dụ (chỉ đọc phần tiếng Anh).

@@ -20,7 +20,7 @@ const SAMPLE = {
     "Dùng để dành node riêng cho một loại workload, ví dụ node GPU.\n/teɪnt/",
   example: "We added a taint to the GPU nodes. (Chúng tôi thêm taint vào các node GPU.)",
   ipa: "/teɪnt/",
-  pos: "danh từ: vết đánh dấu (node)\nđộng từ: đánh dấu, làm hỏng",
+  pos: "N: vết đánh dấu (node)\nV: đánh dấu, làm hỏng",
   synonyms: "mark /mɑːrk/ – đánh dấu\nflag /flæɡ/ – gắn cờ",
   antonyms: "toleration /ˌtɒləˈreɪʃn/ – sự chấp nhận (taint)"
 };
