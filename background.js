@@ -103,18 +103,33 @@ async function handleExplain({ term, sentence }) {
   return parseExplain(text); // { ipa, pos, meaning, example, collocations, synonyms, antonyms }
 }
 
-async function handleSave(input) {
+// The card goes into Anki with text only and the dialog gets its answer at once; the mp3
+// files are made afterwards and added to the card (attachSounds), then the dialog's toast
+// is told the outcome ("save-audio"), if it is still open.
+async function handleSave(input, sender) {
   const s = await loadSettings();
+  let noteId;
   try {
-    const { noteId, audioError } = await addCardToAnki(s, input);
-    // Anki is up: push anything saved while it was closed (not awaited, the dialog need not wait).
-    flushQueue().catch(() => {});
-    return { noteId, deckName: s.deckName, audioError };
+    noteId = await addCardToAnki(s, input);
   } catch (e) {
     if (e.code !== ANKI_UNREACHABLE) throw e;
     const { pending, id } = await enqueueNote(input);
     return { queued: true, pending, queueId: id };
   }
+  // Anki is up: push anything saved while it was closed (not awaited, the dialog need not wait).
+  flushQueue().catch(() => {});
+  const audioPending = wantsSounds(s, input);
+  if (audioPending) {
+    attachSounds(s, noteId, input)
+      .catch((e) => e.message || String(e))
+      .then((error) => {
+        if (undone.has(noteId) || sender?.tab?.id == null) return;
+        chrome.tabs
+          .sendMessage(sender.tab.id, { type: "save-audio", noteId, error: error || "" }, { frameId: sender.frameId ?? 0 })
+          .catch(() => {}); // tab closed or navigated away
+      });
+  }
+  return { noteId, deckName: s.deckName, audioPending };
 }
 
 // For the status chip in the dialog: is AnkiConnect reachable, and how many cards wait.
@@ -129,9 +144,13 @@ async function handleAnkiStatus() {
   }
 }
 
+// Notes undone while their sound was still being made: attachSounds leaves them alone.
+const undone = new Set();
+
 // "Hoàn tác" in the dialog: delete the note just added, or drop it from the queue.
 async function handleUndo({ noteId, queueId }) {
   if (queueId) return removeQueuedNote(queueId);
+  undone.add(noteId);
   const s = await loadSettings();
   return ankiInvoke(s.ankiUrl, "deleteNotes", { notes: [noteId] });
 }
@@ -152,13 +171,20 @@ async function handleSpeak({ text, kind, override }, sender) {
   return true;
 }
 
-// mp3 of the term and of the example's English sentence, stored in Anki's media folder.
-// Sound is a bonus: a TTS failure leaves the card without it instead of failing the save.
-async function cardSounds(s, { term, example }) {
+// Texts to read for the card: the term and the example's English sentence.
+function soundTexts({ term, example }) {
+  return [["term", term], ["example", exampleEnglish(example)]].filter(([, t]) => t?.trim());
+}
+
+function wantsSounds(s, card) {
+  return !!(s.ttsSaveToCard && s.openaiApiKey && soundTexts(card).length);
+}
+
+// mp3 of the term and of the example, stored in Anki's media folder.
+// Sound is a bonus: a failure leaves the card without it, never fails the save.
+async function cardSounds(s, card) {
   const out = { term: "", example: "", error: "" };
-  if (!s.ttsSaveToCard || !s.openaiApiKey) return out;
-  for (const [k, text] of [["term", term], ["example", exampleEnglish(example)]]) {
-    if (!text?.trim()) continue;
+  for (const [k, text] of soundTexts(card)) {
     try {
       const buf = await ttsAudio({ apiKey: s.openaiApiKey, model: s.ttsModel, voice: s.ttsVoice, text });
       const filename = await ankiInvoke(s.ankiUrl, "storeMediaFile", {
@@ -167,18 +193,30 @@ async function cardSounds(s, { term, example }) {
       });
       out[k] = `[sound:${filename}]`;
     } catch (e) {
-      if (e.code === ANKI_UNREACHABLE) throw e;
       out.error ||= e.message;
     }
   }
   return out;
 }
 
-// Also used by flushQueue (lib/queue.js). → { noteId, audioError }
+// Second step of a save: make the sounds, then rewrite the back of the card with them.
+// → error message ("" when every sound was added). Also used by flushQueue.
+async function attachSounds(s, noteId, card) {
+  if (!wantsSounds(s, card)) return "";
+  const sounds = await cardSounds(s, card);
+  if (undone.has(noteId)) return "";
+  if (sounds.term || sounds.example) {
+    await ankiInvoke(s.ankiUrl, "updateNoteFields", {
+      note: { id: noteId, fields: { [s.backField]: buildBack(card, sounds) } }
+    });
+  }
+  return sounds.error;
+}
+
+// First step of a save: the note with text only. Also used by flushQueue. → noteId
 async function addCardToAnki(s, card) {
   const { term, url } = card;
   await ankiInvoke(s.ankiUrl, "createDeck", { deck: s.deckName });
-  const sounds = await cardSounds(s, card);
 
   const tags = s.baseTags.split(/[\s,]+/).filter(Boolean);
   const host = hostTag(url);
@@ -190,13 +228,13 @@ async function addCardToAnki(s, card) {
       modelName: s.modelName,
       fields: {
         [s.frontField]: escapeHtml(term),
-        [s.backField]: buildBack(card, sounds)
+        [s.backField]: buildBack(card)
       },
       tags,
       options: { allowDuplicate: false, duplicateScope: "deck" }
     }
   });
-  return { noteId, audioError: sounds.error };
+  return noteId;
 }
 
 function hostTag(url) {

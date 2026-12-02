@@ -12,8 +12,13 @@
     toastSeconds: 4, theme: "auto", rememberPosition: false
   };
 
+  // Set by the toast of the last saved card: background.js reports there when its sound
+  // has been added (or failed), a few seconds after the save.
+  let onSaveAudio = null;
+
   chrome.runtime.onMessage.addListener((msg) => {
     if (msg?.type === "open-dialog") openDialog(msg);
+    if (msg?.type === "save-audio") onSaveAudio?.(msg);
   });
 
   function getSelectionInfo(fallbackText) {
@@ -295,17 +300,24 @@
         return;
       }
       const r = res.result;
-      showToast(
-        r.queued
-          ? { icon: "⏱", cls: "warn", text: `Anki tắt · đã lưu tạm “${term}” (${r.pending} thẻ chờ)`, undo: { queueId: r.queueId } }
-          : r.audioError
-            ? { icon: "✓", cls: "warn", text: `Đã lưu “${term}”, thiếu âm thanh: ${r.audioError}`, undo: { noteId: r.noteId } }
-            : { icon: "✓", cls: "ok", text: `Đã lưu “${term}”`, undo: { noteId: r.noteId } }
-      );
+      if (r.queued) {
+        showToast({ icon: "⏱", cls: "warn", text: `Anki tắt · đã lưu tạm “${term}” (${r.pending} thẻ chờ)`, undo: { queueId: r.queueId } });
+        return;
+      }
+      const saved = `Đã lưu “${term}”`;
+      const t = showToast({ icon: "✓", cls: "ok", text: r.audioPending ? `${saved} · đang thêm âm thanh…` : saved, undo: { noteId: r.noteId } });
+      if (!r.audioPending) return;
+      onSaveAudio = ({ noteId, error }) => {
+        if (noteId !== r.noteId || t.undoing) return;
+        onSaveAudio = null;
+        t.msg.textContent = error ? `${saved}, thiếu âm thanh: ${error}` : `${saved} 🔊`;
+        if (error) t.ico.className = "ico warn";
+      };
     }
 
     function showToast({ icon, cls, text, undo }) {
       const { toast, ico, msg, undoBtn, x } = UI.toastElement({ icon, cls, text });
+      const state = { msg, ico, undoing: false };
       box.replaceWith(toast);
       if (!moved) place(host, toast, rect, ui.popupWidth);
       makeDraggable(host, toast, null, remember);
@@ -318,6 +330,7 @@
       x.addEventListener("click", close);
       undoBtn.addEventListener("click", async () => {
         clearTimeout(timer);
+        state.undoing = true;
         undoBtn.remove();
         msg.textContent = "Đang hoàn tác…";
         const res = await send({ type: "undo", ...undo });
@@ -325,6 +338,7 @@
         ico.textContent = res?.ok ? "↺" : "!";
         timer = setTimeout(close, res?.ok ? 1500 : toastMs);
       });
+      return state;
     }
 
     explainBtn.addEventListener("click", explain);
