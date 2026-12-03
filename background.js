@@ -173,7 +173,7 @@ async function handleSpeak({ text, kind, override }, sender) {
   const s = await loadSettings();
   const fromOptions = sender?.url?.startsWith(chrome.runtime.getURL("options.html"));
   const o = fromOptions && override ? override : {};
-  const buf = await ttsAudio({
+  const buf = await ttsAudible({
     apiKey: o.apiKey || s.openaiApiKey,
     model: o.model || s.ttsModel,
     voice: o.voice || s.ttsVoice,
@@ -213,8 +213,8 @@ async function cardSounds(s, card) {
   await Promise.all(
     soundTexts(card).map(async ([k, text]) => {
       try {
-        const opts = ttsOpts(s, text);
-        const buf = make ? await ttsAudio({ apiKey: s.openaiApiKey, ...opts }) : await ttsCached(opts);
+        // Silent clips are replaced (or skipped in "heard" mode), never put on the card.
+        const buf = await ttsAudible({ apiKey: s.openaiApiKey, ...ttsOpts(s, text) }, { make });
         if (!buf) return;
         const filename = await ankiInvoke(s.ankiUrl, "storeMediaFile", {
           filename: ttsFileName(text.trim(), s),
