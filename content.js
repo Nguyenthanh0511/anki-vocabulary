@@ -155,13 +155,42 @@
     });
   }
 
+  // Selection the dialog cannot handle (nothing, a sentence, a passage): a warning next to it
+  // instead of the dialog, and nothing is sent to the AI. termProblem: lib/term.js.
+  // Closes with ✕, Esc, a click elsewhere, or by itself.
+  function showNotice(text, rect, uiIn) {
+    const ui = { ...UI_FALLBACK, ...uiIn };
+    const host = document.createElement("div");
+    host.id = "anki-devops-saver-host";
+    host.style.cssText = "all:initial;position:fixed;z-index:2147483647;top:-9999px;left:0;";
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = `<style>${UI.STYLE}</style>`;
+    UI.applyUi(host, ui);
+    const { toast, undoBtn, x } = UI.toastElement({ icon: "!", cls: "warn", text });
+    undoBtn.remove();
+    toast.setAttribute("role", "alert");
+    toast.classList.add("notice");
+    root.append(toast);
+    document.documentElement.appendChild(host);
+    place(host, toast, rect, ui.popupWidth, false);
+    const onKey = (e) => e.key === "Escape" && close();
+    const onDown = (e) => !e.composedPath().includes(host) && close();
+    const close = () => {
+      host.remove();
+      removeEventListener("keydown", onKey, true);
+      document.removeEventListener("mousedown", onDown, true);
+    };
+    x.addEventListener("click", close);
+    addEventListener("keydown", onKey, true);
+    document.addEventListener("mousedown", onDown, true);
+    setTimeout(close, Math.max(ui.toastSeconds, 8) * 1000);
+  }
+
   function openDialog({ selectionText, autoExplain, canExplain, canSpeak, autoSpeak, ui: uiIn }) {
     document.getElementById("anki-devops-saver-host")?.remove();
     const { term, sentence, rect } = getSelectionInfo(selectionText);
-    if (!term) {
-      alert("Anki DevOps Saver: hãy bôi đen một thuật ngữ trước.");
-      return;
-    }
+    const problem = termProblem(term);
+    if (problem) return showNotice(problem, rect, uiIn);
     const { wide, ui } = layoutFor(term, { ...UI_FALLBACK, ...uiIn });
 
     const host = document.createElement("div");

@@ -1,6 +1,6 @@
 importScripts(
   "lib/settings.js", "lib/anki.js", "lib/queue.js", "lib/prompt.js", "lib/claude.js", "lib/deepseek.js",
-  "lib/tts.js"
+  "lib/tts.js", "lib/term.js"
 );
 
 const MENU_ID = "save-to-anki";
@@ -49,7 +49,7 @@ async function openDialog(tabId, frameId, selectionText) {
   try {
     await chrome.scripting.executeScript({
       target: { tabId, frameIds: [frameId] },
-      files: ["lib/dialog-ui.js", "content.js"]
+      files: ["lib/term.js", "lib/dialog-ui.js", "content.js"]
     });
     const settings = await loadSettings();
     const ui = uiSettings(settings);
@@ -103,6 +103,9 @@ async function handleIconClick({ text }, sender) {
 }
 
 async function handleExplain({ term, sentence }) {
+  // The dialog never opens for these, but never send a passage to the AI either.
+  const problem = termProblem(term);
+  if (problem) throw new Error(problem);
   const s = await loadSettings();
   const text =
     s.provider === "deepseek"
