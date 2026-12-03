@@ -65,6 +65,7 @@ async function openDialog(tabId, frameId, selectionText) {
         canExplain: !!activeApiKey(settings),
         canSpeak: !!settings.openaiApiKey,
         autoSpeak: settings.ttsAutoPlay && !!settings.openaiApiKey,
+        fields: { back: settings.backField, extra: extraFieldOf(settings) },
         ui
       },
       { frameId }
@@ -225,7 +226,7 @@ async function attachSounds(s, noteId, card) {
   if (undone.has(noteId)) return "";
   if (sounds.term || sounds.example) {
     await ankiInvoke(s.ankiUrl, "updateNoteFields", {
-      note: { id: noteId, fields: { [s.backField]: buildBack(card, sounds) } }
+      note: { id: noteId, fields: { [s.backField]: buildBack(card, sounds, { split: !!extraFieldOf(s) }) } }
     });
   }
   return sounds.error;
@@ -240,14 +241,17 @@ async function addCardToAnki(s, card) {
   const host = hostTag(url);
   if (host) tags.push(`src::${host}`);
 
+  const extra = extraFieldOf(s);
+  const fields = {
+    [s.frontField]: escapeHtml(term),
+    [s.backField]: buildBack(card, {}, { split: !!extra })
+  };
+  if (extra) fields[extra] = buildExtra(card);
   const noteId = await ankiInvoke(s.ankiUrl, "addNote", {
     note: {
       deckName: s.deckName,
       modelName: s.modelName,
-      fields: {
-        [s.frontField]: escapeHtml(term),
-        [s.backField]: buildBack(card)
-      },
+      fields,
       tags,
       options: { allowDuplicate: false, duplicateScope: "deck" }
     }
@@ -263,24 +267,81 @@ function hostTag(url) {
   }
 }
 
+// The Anki field that gets the context explanation + tech note, or "" (they stay on the back).
+function extraFieldOf(s) {
+  const f = String(s.extraField || "").trim();
+  return f && f !== s.frontField && f !== s.backField ? f : "";
+}
+
+const sectionHead = (heading) =>
+  `<div style="font-size:.75em;opacity:.65;text-transform:uppercase;letter-spacing:.04em">${heading}</div>`;
+const linesHtml = (text) => escapeHtml(text.trim()).replace(/\n/g, "<br>");
+
+// Keep in sync with SECURITY_NOTE in lib/dialog-ui.js (🛡️ in the dialog).
+const SECURITY_NOTE = /secur|bảo mật|an ninh|\bauth(?:n|z|entic\w*|ori[sz]\w*)?\b|\brbac\b|\btls\b|\bssl\b|crypt|mã hoá|mã hóa|\biam\b|permission|phân quyền|\bcert(?:s|ificates?)?\b|chứng chỉ|vulnerab|lỗ hổng|\bcve\b|firewall|secret|\btokens?\b|xâm nhập|tấn công/i;
+
+// "N: vết đánh dấu" lines → pill + meaning, the first (context sense) bold and larger.
+function coreMeaningHtml(pos) {
+  return pos
+    .trim()
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l, i) => {
+      const m = l.match(/^([A-Za-z]{1,6})\s*:\s*(.*)$/);
+      const [type, meaning] = m ? [m[1], m[2].trim()] : ["", l];
+      const main = i === 0;
+      const pill = type
+        ? `<span style="display:inline-block;min-width:2.4em;margin-right:6px;padding:0 6px;border-radius:999px;` +
+          `border:1px solid #0969da;font-size:.75em;font-weight:700;text-align:center;` +
+          `${main ? "background:#0969da;color:#fff" : "color:#0969da"}">${escapeHtml(type)}</span>`
+        : "";
+      const text = main ? `<b style="font-size:1.1em">${escapeHtml(meaning)}</b>` : escapeHtml(meaning);
+      return `<div style="margin:2px 0">${pill}${text}</div>`;
+    })
+    .join("");
+}
+
+// Context explanation (muted) + tech notes as callout boxes (🛡️ security, 💡 other).
+// → [] when both are empty. Goes to the back, or to the Extra field (buildExtra).
+function contextSections({ note, techNote }) {
+  const out = [];
+  // "Giải thích", not "Ngữ cảnh": that heading is the page sentence further down the back.
+  if (note?.trim()) out.push(sectionHead("Giải thích") + `<div style="opacity:.8">${linesHtml(note)}</div>`);
+  const notes = String(techNote || "").split("\n").map((l) => l.trim()).filter(Boolean);
+  if (notes.length) {
+    const boxes = notes.map((line) => {
+      const security = SECURITY_NOTE.test(line);
+      const m = line.match(/^([^:]{2,30}):\s*(.+)$/);
+      const body = m ? `<b>${escapeHtml(m[1].trim())}:</b> ${escapeHtml(m[2].trim())}` : escapeHtml(line);
+      const color = security ? "background:#ffebe9;border:1px solid #ffcecb" : "background:#fff8c5;border:1px solid #f2e3a4";
+      return `<div style="margin:4px 0;padding:6px 10px;border-radius:8px;color:#1f2328;${color}">${security ? "🛡️" : "💡"} ${body}</div>`;
+    });
+    out.push(sectionHead("Ghi chú") + boxes.join(""));
+  }
+  return out;
+}
+
+// Extra / Notes field: the context explanation and tech notes.
+function buildExtra(card) {
+  return contextSections(card).join("<hr>");
+}
+
 // Back of the card: one titled section per part, in the order of the dialog tabs.
 // Fields missing on old queued cards are simply skipped.
 // sounds: { term, example } "[sound:file.mp3]" tags from cardSounds, or empty.
-function buildBack({ term, ipa, pos, note, example, collocations, synonyms, antonyms, family, sentence, url, title }, sounds = {}) {
+// split: the explanation and tech note go to the Extra field (buildExtra), not here.
+function buildBack(card, sounds = {}, { split = false } = {}) {
+  const { term, ipa, pos, example, collocations, synonyms, antonyms, family, sentence, url, title } = card;
   const termHtml = escapeHtml(term);
-  const lines = (text) => escapeHtml(text.trim()).replace(/\n/g, "<br>");
+  const lines = linesHtml;
   const parts = [];
-  const section = (heading, html) =>
-    parts.push(`<div style="font-size:.75em;opacity:.65;text-transform:uppercase;letter-spacing:.04em">${heading}</div>${html}`);
+  const section = (heading, html) => parts.push(sectionHead(heading) + html);
 
   const head = [ipa?.trim() && escapeHtml(ipa.trim()), sounds.term].filter(Boolean).join(" ");
   if (head) parts.push(head);
-  if (pos?.trim()) {
-    // First line = the part of speech used in the context sentence, in bold.
-    const [first, ...rest] = pos.trim().split("\n").map((l) => escapeHtml(l.trim())).filter(Boolean);
-    section("Từ loại", [`<b>${first}</b>`, ...rest].join("<br>"));
-  }
-  if (note?.trim()) section("Giải thích", lines(note));
+  if (pos?.trim()) section("Nghĩa", coreMeaningHtml(pos));
+  if (!split) parts.push(...contextSections(card));
   if (example?.trim()) {
     section("Ví dụ", boldTerm(lines(example), termHtml) + (sounds.example ? ` ${sounds.example}` : ""));
   }

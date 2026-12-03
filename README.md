@@ -107,6 +107,18 @@ Trang Options, danh mục **Giao diện**, chỉnh bằng thanh trượt và có
 
 Bấm **Lưu cài đặt**, lần mở hộp thoại tiếp theo sẽ dùng giao diện mới. **Khôi phục mặc định** đưa mọi giá trị về như bảng trên (vẫn cần bấm Lưu).
 
+### Tab Nghĩa
+
+Tab Nghĩa hiện dạng **thẻ đọc**, không phải ô nhập, nên không còn gạch đỏ chính tả:
+
+- **Nghĩa cốt lõi**: mỗi loại từ một dòng, nhãn dạng pill (`N`, `V`, `Abbr`, `NP`…) và nghĩa tiếng Việt in đậm. Dòng đầu (nghĩa đúng ngữ cảnh) tô nền xanh, chữ lớn hơn. Nút ⧉ cuối dòng copy nhanh nghĩa đó.
+- **Ngữ cảnh**: một hai câu giải thích theo câu đang đọc, chữ màu nhạt hơn.
+- **Ghi chú chuyên ngành / bảo mật**: khung nhỏ nền nhạt. Ghi chú về bảo mật (Security, RBAC, TLS, token…) có 🛡️ nền đỏ nhạt, còn lại 💡 nền vàng nhạt.
+- Bấm **✏️ Chỉnh sửa** để hiện 3 ô nhập (nghĩa cốt lõi, ngữ cảnh, ghi chú), sửa xong bấm **✓ Xong**. Chưa có nghĩa thì bấm vào khung trống để tự nhập.
+- Cạnh tiêu đề mỗi khối có nhãn `→ Back` / `→ Extra` cho biết phần đó vào trường nào của thẻ Anki.
+
+**Trường Extra / Notes** (Options → Thẻ Anki, tuỳ chọn): nghĩa cốt lõi luôn vào mặt sau. Điền tên một trường khác của note type (ví dụ `Extra`) thì phần ngữ cảnh và ghi chú vào trường đó, mặt sau gọn hơn. Để trống thì tất cả ở mặt sau như trước. Note type `Basic` mặc định không có trường Extra, cần thêm trong Anki (Tools → Manage Note Types → Fields) rồi bấm **Kiểm tra kết nối**.
+
 ## Giải thích nghĩa bằng AI (tuỳ chọn)
 
 Trong trang Options, danh mục **AI**: chọn nhà cung cấp, dán API key, rồi bấm **Lưu cài đặt**. Extension gửi thuật ngữ và câu ngữ cảnh đi, nhận về nghĩa tiếng Việt đúng ngữ cảnh DevOps. Các từ như *pod*, *ingress*, *taint* được giữ nguyên thay vì dịch máy móc.
@@ -165,6 +177,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Tách từ đơn / cụm từ (0.11.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 10 kiểm tra: cụm → một dòng NP, nhãn tiếng Việt/tiếng Anh đổi đúng (cụm danh từ → NP, noun → NP với cụm, phrasal verb → PhrV), từ đơn vẫn nhiều từ loại, giải thích + ghi chú không lặp nghĩa ngắn, collocation, đọc được câu trả lời bản 0.10, mặt sau thẻ có Giải thích và Hay đi với. Popup "insufficient funds" hiện đủ IPA cả cụm. Chưa gọi API thật. |
 | Báo chữ bôi đen quá dài (0.16.1) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: từ, cụm 7 từ, `kube-apiserver`, `Node.js`, `v1.2.3` được nhận; đoạn văn 2 câu 24 từ (đoạn gây lỗi thật), 9 từ, 2 câu ngắn, trên 80 ký tự bị chặn; không bôi đen gì → thông báo thay cho `alert()`; đoạn dài → thông báo cảnh báo cạnh chữ, không mở hộp thoại, không gọi AI kể cả khi bật tự giải thích; phía nền cũng chặn; thông báo đóng bằng ✕, Esc, bấm chỗ khác. |
 | Sửa lỗi 🔊 "Receiving end does not exist" (0.16.2) | Đạt (03/12, node, Chrome giả lập) | 6 kiểm tra: bấm 🔊 lần đầu mở trang phát âm thanh, lần sau dùng lại; Chrome tự đóng trang đó thì 🔊 mở lại; đóng đúng lúc đang gửi thì mở lại và gửi lại một lần; Chrome cũ không có `getContexts` vẫn chạy. Cùng bài test với code cũ báo đúng lỗi `Receiving end does not exist`. Chưa nghe thử trên extension thật. |
+| Tab Nghĩa dạng thẻ đọc, trường Extra (0.17.0) | Đạt (03/12, node + Chrome headless, AI và Anki giả lập) | 30 kiểm tra node: AI trả riêng giải thích và ghi chú chuyên ngành, mặt sau có pill từ loại, nghĩa đầu in đậm, khung ghi chú 🛡️/💡, đặt trường Extra thì giải thích + ghi chú vào Extra và mặt sau không lặp lại, trường Extra trùng Back thì bỏ qua, hàng đợi giữ ghi chú, quy tắc 🛡️ không nhầm "author", "certain". 20 kiểm tra trên hộp thoại thật: mở ở chế độ đọc, pill Abbr/N, ngữ cảnh chữ nhạt, khung 🛡️, nhãn → Back / → Extra, tắt gạch đỏ chính tả ở cả 8 ô, Chỉnh sửa ↔ Xong, sửa xong thẻ đọc cập nhật, Lưu gửi đủ 3 phần, trạng thái trống. Ảnh chụp phát hiện và đã sửa lỗi thẻ đọc vẫn hiện khi đang sửa. Nút copy chỉ thử được phản hồi (headless không có clipboard), chưa thử copy thật và chưa thử trên Anki thật. |
 | Icon extension + icon nổi khi bôi đen (0.16.0) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: 4 file PNG đúng cỡ 16/32/48/128, khai báo icon và content script trong manifest; bấm icon mở hộp thoại đúng tab và frame với chữ đã bôi đen; icon hiện ngay sau cuối chữ bôi đen, bấm vào không làm mất vùng bôi đen, ẩn khi bấm chỗ khác, khi bỏ bôi đen, khi bôi đen đoạn dài, trong ô nhập liệu, khi hộp thoại đang mở, khi tắt trong Options. Chưa thử trên Chrome thật. |
 | Tab Họ từ (0.15.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 14 kiểm tra: schema bắt buộc `family`, loại từ chỉ N/V/Adj/Adv; mỗi dòng `từ /IPA/ (loại) – nghĩa`, thiếu IPA vẫn gọn, tên loại đầy đủ đổi sang viết tắt; câu trả lời bản cũ không có `family` vẫn đọc được; mặt sau thẻ có mục Họ từ sau Đồng/Trái nghĩa; hàng đợi offline giữ trường mới; hộp thoại có tab Họ từ, AI điền và Lưu gửi đi. Chưa gọi API thật. |
 | Popup dưới từ vựng (0.14.1) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 8 kiểm tra: 1 từ → góc trên-trái của hộp ở góc dưới-phải của từ, không che dòng chữ, sau khi AI điền vẫn ở dưới; sát mép phải → dịch sang trái, vẫn ở dưới; sát đáy sau khi AI điền → lên trên từ, không che dòng; cụm dài vẫn ở giữa; thông báo gọn. Chưa thử trên Chrome thật. |
@@ -189,6 +202,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ### Đã làm
 
+- [x] Tab **Nghĩa** dạng thẻ đọc: pill từ loại + nghĩa in đậm có nút copy, ngữ cảnh chữ nhạt, khung ghi chú 🛡️/💡, chỉ sửa khi bấm ✏️ Chỉnh sửa; tuỳ chọn trường Extra/Notes cho thẻ Anki (0.17.0).
 - [x] Sửa lỗi thỉnh thoảng bấm 🔊 báo `Could not establish connection. Receiving end does not exist.` (0.16.2).
 - [x] Kiểm tra chữ bôi đen: cả câu hoặc đoạn văn thì báo "quá dài" thay vì gửi AI và trả kết quả sai (0.16.1).
 - [x] Bộ icon extension (16/32/48/128px) và icon nổi cạnh chữ khi bôi đen, bấm vào mở hộp thoại lưu từ; bật/tắt trong Options (0.16.0).
@@ -211,6 +225,16 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.17.0**
+  - Tab **Nghĩa** thiết kế lại thành thẻ đọc thay cho 2 ô nhập:
+    - Nghĩa cốt lõi: pill từ loại, nghĩa in đậm cỡ lớn, nút copy từng nghĩa.
+    - Ngữ cảnh: dòng giải thích chữ nhạt.
+    - Ghi chú chuyên ngành / bảo mật: khung 🛡️ hoặc 💡 nền nhạt.
+  - Chỉ sửa khi bấm **✏️ Chỉnh sửa**. Mọi ô nhập tắt kiểm tra chính tả (`spellcheck="false"`).
+  - Ghi chú chuyên ngành tách thành ô riêng: AI trả riêng phần giải thích và ghi chú, không gộp chung một ô như trước.
+  - Mặt sau thẻ Anki: mục **Nghĩa** có pill từ loại, mục **Ghi chú** dạng khung màu.
+  - Tuỳ chọn mới **Trường Extra / Notes**: ngữ cảnh + ghi chú vào trường riêng, mặt sau chỉ giữ nghĩa cốt lõi. Kiểm tra kết nối báo nếu note type thiếu trường này.
 
 - **0.16.2**
   - Sửa lỗi thỉnh thoảng bấm 🔊 báo `Could not establish connection. Receiving end does not exist.`

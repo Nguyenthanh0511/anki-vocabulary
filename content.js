@@ -117,7 +117,8 @@
   // onDrop(left, top) gets the final position, e.g. to remember it.
   function makeDraggable(host, el, onDrag, onDrop) {
     el.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest("textarea, input, button, a")) return;
+      // .read: the meaning text can be selected and copied by mouse.
+      if (e.button !== 0 || e.target.closest("textarea, input, button, a, .read")) return;
       const r = host.getBoundingClientRect();
       const sx = e.clientX;
       const sy = e.clientY;
@@ -186,7 +187,7 @@
     setTimeout(close, Math.max(ui.toastSeconds, 8) * 1000);
   }
 
-  function openDialog({ selectionText, autoExplain, canExplain, canSpeak, autoSpeak, ui: uiIn }) {
+  function openDialog({ selectionText, autoExplain, canExplain, canSpeak, autoSpeak, fields, ui: uiIn }) {
     document.getElementById("anki-devops-saver-host")?.remove();
     const { term, sentence, rect } = getSelectionInfo(selectionText);
     const problem = termProblem(term);
@@ -210,6 +211,7 @@
     fitIpa();
     const pos = $("#pos");
     const note = $("#note");
+    const technote = $("#technote");
     const example = $("#example");
     const synonyms = $("#synonyms");
     const antonyms = $("#antonyms");
@@ -274,6 +276,11 @@
     };
     root.addEventListener("input", grow);
     const tabs = UI.setupTabs(root, grow);
+    // Tab "Nghĩa" shows a read card; "✏️ Chỉnh sửa" swaps in the three textareas.
+    const meaning = UI.setupMeaning(root, {
+      fields: { back: fields?.back || "Back", extra: fields?.extra || "" },
+      onToggle: grow
+    });
 
     send({ type: "anki-status" }).then((res) => {
       const st = res?.result;
@@ -302,7 +309,9 @@
       explainBtn.textContent = "✨ AI";
       if (res?.ok) {
         const r = res.result;
-        if (r.meaning) note.value = note.value.trim() ? `${note.value.trim()}\n${r.meaning}` : r.meaning;
+        // Explanation: added after what the user typed. ("meaning" = answer of an older background.)
+        const explained = r.explain ?? r.meaning;
+        if (explained) note.value = note.value.trim() ? `${note.value.trim()}\n${explained}` : explained;
         // Other fields: only fill what the user left empty.
         const fill = (el, v) => {
           if (v && !el.value.trim()) el.value = v;
@@ -314,9 +323,11 @@
         fill(antonyms, r.antonyms);
         fill(colloc, r.collocations);
         fill(family, r.family);
+        fill(technote, r.techNote);
         fitIpa();
         if (!r.antonyms && !antonyms.value.trim()) antonyms.placeholder = "Không có từ trái nghĩa phù hợp.";
         tabs.refreshDots();
+        meaning.render();
         grow();
       } else {
         setStatus(res?.error || "Lỗi không xác định");
@@ -353,6 +364,7 @@
         ipa: ipa.value,
         pos: pos.value,
         note: note.value,
+        techNote: technote.value,
         example: example.value,
         synonyms: synonyms.value,
         antonyms: antonyms.value,
@@ -421,7 +433,8 @@
       if (e.key === "Escape") close();
       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save();
     });
-    note.focus({ preventScroll: true });
+    box.tabIndex = -1; // focus inside the dialog so Esc / Ctrl+Enter work without editing
+    box.focus({ preventScroll: true });
     if (autoSpeak && canSpeak && !closed) speak(speakBtns[0]);
     if (autoExplain && canExplain && !closed) explain();
   }

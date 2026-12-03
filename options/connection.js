@@ -20,13 +20,14 @@ $("check").addEventListener("click", async () => {
       return;
     }
     const fields = await ankiInvoke(s.ankiUrl, "modelFieldNames", { modelName: s.modelName });
-    const missing = [s.frontField, s.backField].filter((f) => !fields.includes(f));
+    const missing = [s.frontField, s.backField, s.extraField.trim()].filter((f) => f && !fields.includes(f));
     if (missing.length) {
       lines.push(`✗ Note type "${s.modelName}" không có trường: ${missing.join(", ")}. Các trường: ${fields.join(", ")}`);
       show(out, lines.join("\n"), "err");
       return;
     }
     lines.push(`Note type "${s.modelName}" với trường ${s.frontField}/${s.backField} ✓`);
+    if (s.extraField.trim()) lines.push(`Ngữ cảnh + ghi chú vào trường ${s.extraField.trim()} ✓`);
     show(out, lines.join("\n"), "ok");
   } catch (e) {
     show(out, e.message, "err");
