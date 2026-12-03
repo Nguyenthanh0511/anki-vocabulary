@@ -164,6 +164,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Giọng đọc OpenAI TTS (0.10.0) | Đạt (03/12, node + Chrome headless, API giả lập) | 17 kiểm tra: đọc từ và câu ví dụ (bỏ bản dịch), cache không gọi API lần 2, lưu thẻ dùng lại âm thanh đã cache, 2 file mp3 + `[sound:]` ở mặt sau, key sai thì thẻ vẫn lưu và báo thiếu âm thanh, tắt lưu âm thanh, Anki tắt vẫn vào hàng đợi. Chưa gọi API OpenAI thật, chưa nghe thử trên extension thật. |
 | Tách từ đơn / cụm từ (0.11.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 10 kiểm tra: cụm → một dòng NP, nhãn tiếng Việt/tiếng Anh đổi đúng (cụm danh từ → NP, noun → NP với cụm, phrasal verb → PhrV), từ đơn vẫn nhiều từ loại, giải thích + ghi chú không lặp nghĩa ngắn, collocation, đọc được câu trả lời bản 0.10, mặt sau thẻ có Giải thích và Hay đi với. Popup "insufficient funds" hiện đủ IPA cả cụm. Chưa gọi API thật. |
 | Báo chữ bôi đen quá dài (0.16.1) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: từ, cụm 7 từ, `kube-apiserver`, `Node.js`, `v1.2.3` được nhận; đoạn văn 2 câu 24 từ (đoạn gây lỗi thật), 9 từ, 2 câu ngắn, trên 80 ký tự bị chặn; không bôi đen gì → thông báo thay cho `alert()`; đoạn dài → thông báo cảnh báo cạnh chữ, không mở hộp thoại, không gọi AI kể cả khi bật tự giải thích; phía nền cũng chặn; thông báo đóng bằng ✕, Esc, bấm chỗ khác. |
+| Sửa lỗi 🔊 "Receiving end does not exist" (0.16.2) | Đạt (03/12, node, Chrome giả lập) | 6 kiểm tra: bấm 🔊 lần đầu mở trang phát âm thanh, lần sau dùng lại; Chrome tự đóng trang đó thì 🔊 mở lại; đóng đúng lúc đang gửi thì mở lại và gửi lại một lần; Chrome cũ không có `getContexts` vẫn chạy. Cùng bài test với code cũ báo đúng lỗi `Receiving end does not exist`. Chưa nghe thử trên extension thật. |
 | Icon extension + icon nổi khi bôi đen (0.16.0) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: 4 file PNG đúng cỡ 16/32/48/128, khai báo icon và content script trong manifest; bấm icon mở hộp thoại đúng tab và frame với chữ đã bôi đen; icon hiện ngay sau cuối chữ bôi đen, bấm vào không làm mất vùng bôi đen, ẩn khi bấm chỗ khác, khi bỏ bôi đen, khi bôi đen đoạn dài, trong ô nhập liệu, khi hộp thoại đang mở, khi tắt trong Options. Chưa thử trên Chrome thật. |
 | Tab Họ từ (0.15.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 14 kiểm tra: schema bắt buộc `family`, loại từ chỉ N/V/Adj/Adv; mỗi dòng `từ /IPA/ (loại) – nghĩa`, thiếu IPA vẫn gọn, tên loại đầy đủ đổi sang viết tắt; câu trả lời bản cũ không có `family` vẫn đọc được; mặt sau thẻ có mục Họ từ sau Đồng/Trái nghĩa; hàng đợi offline giữ trường mới; hộp thoại có tab Họ từ, AI điền và Lưu gửi đi. Chưa gọi API thật. |
 | Popup dưới từ vựng (0.14.1) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 8 kiểm tra: 1 từ → góc trên-trái của hộp ở góc dưới-phải của từ, không che dòng chữ, sau khi AI điền vẫn ở dưới; sát mép phải → dịch sang trái, vẫn ở dưới; sát đáy sau khi AI điền → lên trên từ, không che dòng; cụm dài vẫn ở giữa; thông báo gọn. Chưa thử trên Chrome thật. |
@@ -188,6 +189,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ### Đã làm
 
+- [x] Sửa lỗi thỉnh thoảng bấm 🔊 báo `Could not establish connection. Receiving end does not exist.` (0.16.2).
 - [x] Kiểm tra chữ bôi đen: cả câu hoặc đoạn văn thì báo "quá dài" thay vì gửi AI và trả kết quả sai (0.16.1).
 - [x] Bộ icon extension (16/32/48/128px) và icon nổi cạnh chữ khi bôi đen, bấm vào mở hộp thoại lưu từ; bật/tắt trong Options (0.16.0).
 - [x] Tab **Họ từ** (word family, tham khảo eJOY): AI trả các từ cùng gốc kèm IPA, loại từ, nghĩa; mặt sau thẻ có mục Họ từ (0.15.0).
@@ -209,6 +211,11 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.16.2**
+  - Sửa lỗi thỉnh thoảng bấm 🔊 báo `Could not establish connection. Receiving end does not exist.`
+  - Nguyên nhân: âm thanh phát trong một trang ẩn (offscreen document). Chrome tự đóng trang này sau khoảng 30 giây không phát gì, nhưng extension vẫn nhớ là đã mở nên gửi âm thanh tới trang không còn tồn tại.
+  - Giờ mỗi lần bấm 🔊 đều kiểm tra trang còn mở không (`chrome.runtime.getContexts`), đóng rồi thì mở lại; nếu trang đóng đúng lúc đang gửi thì mở lại và gửi lại một lần.
 
 - **0.16.1**
   - Kiểm tra chữ bôi đen trước khi mở hộp thoại. Extension chỉ giải thích **một từ hoặc cụm từ ngắn** (tối đa 8 từ, 80 ký tự, không chứa dấu kết thúc câu). Trước đây bôi đen cả đoạn thì AI coi cả đoạn là một "thuật ngữ" và chỉ trả nghĩa khoảng 6 từ, nên dịch không đủ ý.
