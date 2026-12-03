@@ -1,6 +1,6 @@
 importScripts(
   "lib/settings.js", "lib/anki.js", "lib/queue.js", "lib/prompt.js", "lib/claude.js", "lib/deepseek.js",
-  "lib/tts.js", "lib/term.js"
+  "lib/tts.js", "lib/term.js", "lib/fields.js"
 );
 
 const MENU_ID = "save-to-anki";
@@ -49,7 +49,7 @@ async function openDialog(tabId, frameId, selectionText) {
   try {
     await chrome.scripting.executeScript({
       target: { tabId, frameIds: [frameId] },
-      files: ["lib/term.js", "lib/dialog-ui.js", "content.js"]
+      files: ["lib/term.js", "lib/fields.js", "lib/dialog-ui.js", "content.js"]
     });
     const settings = await loadSettings();
     const ui = uiSettings(settings);
@@ -291,13 +291,39 @@ function coreMeaningHtml(pos) {
       const m = l.match(/^([A-Za-z]{1,6})\s*:\s*(.*)$/);
       const [type, meaning] = m ? [m[1], m[2].trim()] : ["", l];
       const main = i === 0;
-      const pill = type
-        ? `<span style="display:inline-block;min-width:2.4em;margin-right:6px;padding:0 6px;border-radius:999px;` +
-          `border:1px solid #0969da;font-size:.75em;font-weight:700;text-align:center;` +
-          `${main ? "background:#0969da;color:#fff" : "color:#0969da"}">${escapeHtml(type)}</span>`
-        : "";
+      const pill = type ? pillHtml(type, "#0969da", main) : ""; // blue like the dialog, filled for the context sense
       const text = main ? `<b style="font-size:1.1em">${escapeHtml(meaning)}</b>` : escapeHtml(meaning);
       return `<div style="margin:2px 0">${pill}${text}</div>`;
+    })
+    .join("");
+}
+
+// Part-of-speech badge with inline styles (card templates have no stylesheet for it).
+const POS_COLORS = { V: "#1a7f37", Adj: "#8250df", Adv: "#bc4c00" };
+function pillHtml(type, color = POS_COLORS[type] || "#0969da", filled = false) {
+  return (
+    `<span style="display:inline-block;min-width:2.4em;margin-right:6px;padding:0 6px;border-radius:999px;` +
+    `border:1px solid ${color};font-size:.75em;font-weight:700;text-align:center;` +
+    `${filled ? `background:${color};color:#fff` : `color:${color}`}">${escapeHtml(type)}</span>`
+  );
+}
+
+// "English. (Bản dịch.)" → English with the term in bold (+ sound), translation on its own line.
+function exampleHtml(example, termHtml, sound) {
+  const { en, vi } = parseExample(example);
+  const first = boldTerm(escapeHtml(en), termHtml) + (sound ? ` ${sound}` : "");
+  return vi ? `${first}<br><i style="opacity:.7">${escapeHtml(vi)}</i>` : first;
+}
+
+// Synonyms / antonyms / word family lines → word in bold, IPA muted, meaning; family with POS pills.
+function wordListHtml(text, { pills = false } = {}) {
+  const words = parseWordLines(text);
+  return (pills ? sortFamily(words) : words)
+    .map(({ word, ipa, pos, meaning }) => {
+      const pill = pills && pos ? pillHtml(pos) : "";
+      const ipaHtml = ipa ? ` <span style="opacity:.6">${escapeHtml(ipa)}</span>` : "";
+      const meaningHtml = meaning ? ` – ${escapeHtml(meaning)}` : "";
+      return `<div style="margin:2px 0">${pill}<b>${escapeHtml(word)}</b>${ipaHtml}${meaningHtml}</div>`;
     })
     .join("");
 }
@@ -342,13 +368,11 @@ function buildBack(card, sounds = {}, { split = false } = {}) {
   if (head) parts.push(head);
   if (pos?.trim()) section("Nghĩa", coreMeaningHtml(pos));
   if (!split) parts.push(...contextSections(card));
-  if (example?.trim()) {
-    section("Ví dụ", boldTerm(lines(example), termHtml) + (sounds.example ? ` ${sounds.example}` : ""));
-  }
+  if (example?.trim()) section("Ví dụ", exampleHtml(example, termHtml, sounds.example));
   if (collocations?.trim()) section("Hay đi với", boldTerm(lines(collocations), termHtml));
-  if (synonyms?.trim()) section("Đồng nghĩa", lines(synonyms));
-  if (antonyms?.trim()) section("Trái nghĩa", lines(antonyms));
-  if (family?.trim()) section("Họ từ", lines(family));
+  if (synonyms?.trim()) section("Đồng nghĩa", wordListHtml(synonyms));
+  if (antonyms?.trim()) section("Trái nghĩa", wordListHtml(antonyms));
+  if (family?.trim()) section("Họ từ", wordListHtml(family, { pills: true }));
   if (sentence?.trim()) section("Ngữ cảnh", `<i>${boldTerm(escapeHtml(sentence.trim()), termHtml)}</i>`);
   if (url) {
     parts.push(`<small><a href="${escapeHtml(url)}">${escapeHtml(title || hostTag(url) || url)}</a></small>`);

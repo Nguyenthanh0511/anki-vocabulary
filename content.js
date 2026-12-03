@@ -227,8 +227,8 @@
     UI.fillContext(ctx, sentence, term);
     ctx.addEventListener("click", () => ctx.classList.add("open"));
     if (!canExplain) explainBtn.remove(); // no API key: keep the box clean
-    const speakBtns = [...root.querySelectorAll(".spk")];
-    if (!canSpeak) speakBtns.forEach((b) => b.remove()); // no OpenAI key
+    const termSpeak = $('.spk[data-say="term"]');
+    if (!canSpeak) termSpeak.remove(); // no OpenAI key (the tabs then draw no 🔊 either)
 
     // Once dragged (or opened at a remembered spot) the popup and its toast stay there.
     // Until then they are placed again whenever they change size (AI fill, tab switch,
@@ -276,9 +276,11 @@
     };
     root.addEventListener("input", grow);
     const tabs = UI.setupTabs(root, grow);
-    // Tab "Nghĩa" shows a read card; "✏️ Chỉnh sửa" swaps in the three textareas.
-    const meaning = UI.setupMeaning(root, {
+    // Every tab shows a read card; "✏️ Chỉnh sửa" swaps in its textareas.
+    const panes = UI.setupPanes(root, {
       fields: { back: fields?.back || "Back", extra: fields?.extra || "" },
+      term,
+      canSpeak,
       onToggle: grow
     });
 
@@ -327,7 +329,7 @@
         fitIpa();
         if (!r.antonyms && !antonyms.value.trim()) antonyms.placeholder = "Không có từ trái nghĩa phù hợp.";
         tabs.refreshDots();
-        meaning.render();
+        panes.renderAll();
         grow();
       } else {
         setStatus(res?.error || "Lỗi không xác định");
@@ -335,23 +337,28 @@
     }
 
     // 🔊: the service worker fetches (or reuses) the mp3 and plays it off-page.
+    // data-say: "term" (header), "example" (tab Ví dụ), "word" (a synonym / family word, read like a term).
     async function speak(btn) {
-      const kind = btn.dataset.say;
-      const text = kind === "term" ? term : example.value;
+      const say = btn.dataset.say;
+      const text = say === "term" ? term : say === "example" ? example.value : btn.dataset.text || "";
       if (!text.trim()) {
         setStatus("Chưa có câu ví dụ để đọc.");
         return;
       }
       const label = btn.textContent;
       btn.disabled = true;
-      btn.textContent = kind === "term" ? "…" : "🔊 Đang tải…";
+      btn.textContent = "…";
       setStatus("");
-      const res = await send({ type: "speak", text, kind });
+      const res = await send({ type: "speak", text, kind: say === "example" ? "example" : "term" });
       btn.disabled = false;
       btn.textContent = label;
       if (!res?.ok) setStatus(res?.error || "Không đọc được");
     }
-    for (const b of speakBtns) b.addEventListener("click", () => speak(b));
+    // The tab buttons are redrawn with the read cards, so one listener for all.
+    root.addEventListener("click", (e) => {
+      const b = e.target.closest(".spk");
+      if (b && !b.disabled) speak(b);
+    });
 
     async function save() {
       if (saveBtn.disabled) return;
@@ -435,7 +442,7 @@
     });
     box.tabIndex = -1; // focus inside the dialog so Esc / Ctrl+Enter work without editing
     box.focus({ preventScroll: true });
-    if (autoSpeak && canSpeak && !closed) speak(speakBtns[0]);
+    if (autoSpeak && canSpeak && !closed) speak(termSpeak);
     if (autoExplain && canExplain && !closed) explain();
   }
 })();

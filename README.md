@@ -107,15 +107,33 @@ Trang Options, danh mục **Giao diện**, chỉnh bằng thanh trượt và có
 
 Bấm **Lưu cài đặt**, lần mở hộp thoại tiếp theo sẽ dùng giao diện mới. **Khôi phục mặc định** đưa mọi giá trị về như bảng trên (vẫn cần bấm Lưu).
 
-### Tab Nghĩa
+### Các tab trong hộp thoại
 
-Tab Nghĩa hiện dạng **thẻ đọc**, không phải ô nhập, nên không còn gạch đỏ chính tả:
+Mọi tab hiện dạng **thẻ đọc**, không phải ô nhập, nên không còn gạch đỏ chính tả. Mỗi tab có nút **✏️ Chỉnh sửa** riêng để hiện ô nhập, sửa xong bấm **✓ Xong**. Tab còn trống thì bấm vào khung trống để tự nhập.
+
+**Nghĩa**
 
 - **Nghĩa cốt lõi**: mỗi loại từ một dòng, nhãn dạng pill (`N`, `V`, `Abbr`, `NP`…) và nghĩa tiếng Việt in đậm. Dòng đầu (nghĩa đúng ngữ cảnh) tô nền xanh, chữ lớn hơn. Nút ⧉ cuối dòng copy nhanh nghĩa đó.
 - **Ngữ cảnh**: một hai câu giải thích theo câu đang đọc, chữ màu nhạt hơn.
 - **Ghi chú chuyên ngành / bảo mật**: khung nhỏ nền nhạt. Ghi chú về bảo mật (Security, RBAC, TLS, token…) có 🛡️ nền đỏ nhạt, còn lại 💡 nền vàng nhạt.
-- Bấm **✏️ Chỉnh sửa** để hiện 3 ô nhập (nghĩa cốt lõi, ngữ cảnh, ghi chú), sửa xong bấm **✓ Xong**. Chưa có nghĩa thì bấm vào khung trống để tự nhập.
 - Cạnh tiêu đề mỗi khối có nhãn `→ Back` / `→ Extra` cho biết phần đó vào trường nào của thẻ Anki.
+
+**Ví dụ**
+
+- Câu tiếng Anh chữ lớn, thuật ngữ được tô vàng; 🔊 đọc câu (chỉ phần tiếng Anh), ⧉ copy câu.
+- Bản dịch tiếng Việt ở dòng dưới, chữ nghiêng màu nhạt. Khi sửa, ghi bản dịch trong ngoặc ở cuối câu.
+- **Hay đi với**: mỗi cụm một chip, thuật ngữ in đậm, bấm vào chip để copy.
+
+**Đồng / Trái nghĩa**
+
+- Hai nhóm ≈ Đồng nghĩa (viền xanh lá) và ≠ Trái nghĩa (viền đỏ). Mỗi từ: **từ** in đậm, IPA nhạt, nghĩa ở dòng dưới.
+- 🔊 cạnh mỗi từ để nghe (chỉ gọi OpenAI khi bấm, nghe lại thì dùng cache); bấm vào chữ của từ để copy.
+- Không có trái nghĩa thì hiện dòng nhạt "Không có từ trái nghĩa phù hợp."
+
+**Họ từ**
+
+- Mỗi từ có pill loại từ màu riêng: `N` xanh dương, `V` xanh lá, `Adj` tím, `Adv` cam; sắp theo N → V → Adj → Adv.
+- Phần gốc chung với thuật ngữ được gạch chân (vd. un<u>taint</u>ed), có 🔊 và bấm để copy như tab Đồng / Trái nghĩa.
 
 **Trường Extra / Notes** (Options → Thẻ Anki, tuỳ chọn): nghĩa cốt lõi luôn vào mặt sau. Điền tên một trường khác của note type (ví dụ `Extra`) thì phần ngữ cảnh và ghi chú vào trường đó, mặt sau gọn hơn. Để trống thì tất cả ở mặt sau như trước. Note type `Basic` mặc định không có trường Extra, cần thêm trong Anki (Tools → Manage Note Types → Fields) rồi bấm **Kiểm tra kết nối**.
 
@@ -145,6 +163,7 @@ options/          # code trang cài đặt, mỗi danh mục một file
   main.js         #   điểm vào
 lib/selection-icon.js # content script trên mọi trang: icon nhỏ cạnh chữ bôi đen, bấm để mở hộp thoại
 lib/term.js       # kiểm tra chữ bôi đen: một từ / cụm ngắn, không phải câu hay đoạn văn
+lib/fields.js     # đọc các ô (câu ví dụ, dòng từ /IPA/ (loại) – nghĩa) cho thẻ đọc và mặt sau thẻ Anki
 lib/settings.js   # giá trị mặc định, giới hạn của các tuỳ chọn giao diện
 lib/dialog-ui.js  # CSS + markup hộp thoại, dùng chung cho trang web và bản xem trước ở Options
 lib/anki.js       # client AnkiConnect (API v6)
@@ -178,6 +197,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Báo chữ bôi đen quá dài (0.16.1) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: từ, cụm 7 từ, `kube-apiserver`, `Node.js`, `v1.2.3` được nhận; đoạn văn 2 câu 24 từ (đoạn gây lỗi thật), 9 từ, 2 câu ngắn, trên 80 ký tự bị chặn; không bôi đen gì → thông báo thay cho `alert()`; đoạn dài → thông báo cảnh báo cạnh chữ, không mở hộp thoại, không gọi AI kể cả khi bật tự giải thích; phía nền cũng chặn; thông báo đóng bằng ✕, Esc, bấm chỗ khác. |
 | Sửa lỗi 🔊 "Receiving end does not exist" (0.16.2) | Đạt (03/12, node, Chrome giả lập) | 6 kiểm tra: bấm 🔊 lần đầu mở trang phát âm thanh, lần sau dùng lại; Chrome tự đóng trang đó thì 🔊 mở lại; đóng đúng lúc đang gửi thì mở lại và gửi lại một lần; Chrome cũ không có `getContexts` vẫn chạy. Cùng bài test với code cũ báo đúng lỗi `Receiving end does not exist`. Chưa nghe thử trên extension thật. |
 | Tab Nghĩa dạng thẻ đọc, trường Extra (0.17.0) | Đạt (03/12, node + Chrome headless, AI và Anki giả lập) | 30 kiểm tra node: AI trả riêng giải thích và ghi chú chuyên ngành, mặt sau có pill từ loại, nghĩa đầu in đậm, khung ghi chú 🛡️/💡, đặt trường Extra thì giải thích + ghi chú vào Extra và mặt sau không lặp lại, trường Extra trùng Back thì bỏ qua, hàng đợi giữ ghi chú, quy tắc 🛡️ không nhầm "author", "certain". 20 kiểm tra trên hộp thoại thật: mở ở chế độ đọc, pill Abbr/N, ngữ cảnh chữ nhạt, khung 🛡️, nhãn → Back / → Extra, tắt gạch đỏ chính tả ở cả 8 ô, Chỉnh sửa ↔ Xong, sửa xong thẻ đọc cập nhật, Lưu gửi đủ 3 phần, trạng thái trống. Ảnh chụp phát hiện và đã sửa lỗi thẻ đọc vẫn hiện khi đang sửa. Nút copy chỉ thử được phản hồi (headless không có clipboard), chưa thử copy thật và chưa thử trên Anki thật. |
+| Thẻ đọc cho tab Ví dụ, Đồng / Trái nghĩa, Họ từ (0.18.0) | Đạt (04/12, node + Chrome headless, AI giả lập) | 26 kiểm tra node: tách câu ví dụ / bản dịch (cả khi có ngoặc giữa câu, dịch ở dòng 2), tách dòng `từ /IPA/ (loại) – nghĩa` (thiếu phần, dấu `-`, từ có gạch nối), sắp họ từ N → V → Adj → Adv, tìm gốc từ (deploy/deployment, taint/untainted), mặt sau thẻ có bản dịch nghiêng, pill màu theo loại từ, escape HTML, thẻ cũ vẫn tạo được. 23 kiểm tra trên hộp thoại thật: 3 tab mở ở chế độ đọc, tô thuật ngữ trong câu, 3 chip Hay đi với, 🔊 câu ví dụ và 🔊 từng từ gửi đúng, không có key OpenAI thì không có 🔊, sửa → Xong cập nhật thẻ đọc, trái nghĩa rỗng → dòng nhạt, tab rỗng → gợi ý mở ô sửa, chấm xanh trên tab, Lưu gửi đúng dữ liệu. Bản xem trước trong Options hiện đủ 4 tab. Copy chỉ thử được phản hồi (headless không có clipboard); chưa thử trên Anki thật. |
 | Icon extension + icon nổi khi bôi đen (0.16.0) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: 4 file PNG đúng cỡ 16/32/48/128, khai báo icon và content script trong manifest; bấm icon mở hộp thoại đúng tab và frame với chữ đã bôi đen; icon hiện ngay sau cuối chữ bôi đen, bấm vào không làm mất vùng bôi đen, ẩn khi bấm chỗ khác, khi bỏ bôi đen, khi bôi đen đoạn dài, trong ô nhập liệu, khi hộp thoại đang mở, khi tắt trong Options. Chưa thử trên Chrome thật. |
 | Tab Họ từ (0.15.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 14 kiểm tra: schema bắt buộc `family`, loại từ chỉ N/V/Adj/Adv; mỗi dòng `từ /IPA/ (loại) – nghĩa`, thiếu IPA vẫn gọn, tên loại đầy đủ đổi sang viết tắt; câu trả lời bản cũ không có `family` vẫn đọc được; mặt sau thẻ có mục Họ từ sau Đồng/Trái nghĩa; hàng đợi offline giữ trường mới; hộp thoại có tab Họ từ, AI điền và Lưu gửi đi. Chưa gọi API thật. |
 | Popup dưới từ vựng (0.14.1) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 8 kiểm tra: 1 từ → góc trên-trái của hộp ở góc dưới-phải của từ, không che dòng chữ, sau khi AI điền vẫn ở dưới; sát mép phải → dịch sang trái, vẫn ở dưới; sát đáy sau khi AI điền → lên trên từ, không che dòng; cụm dài vẫn ở giữa; thông báo gọn. Chưa thử trên Chrome thật. |
@@ -202,6 +222,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ### Đã làm
 
+- [x] Thẻ đọc cho tab **Ví dụ** (câu + bản dịch, chip Hay đi với), **Đồng / Trái nghĩa** và **Họ từ** (từ, IPA, nghĩa, pill loại từ, 🔊 từng từ, bấm để copy); mặt sau thẻ Anki cùng kiểu (0.18.0).
 - [x] Tab **Nghĩa** dạng thẻ đọc: pill từ loại + nghĩa in đậm có nút copy, ngữ cảnh chữ nhạt, khung ghi chú 🛡️/💡, chỉ sửa khi bấm ✏️ Chỉnh sửa; tuỳ chọn trường Extra/Notes cho thẻ Anki (0.17.0).
 - [x] Sửa lỗi thỉnh thoảng bấm 🔊 báo `Could not establish connection. Receiving end does not exist.` (0.16.2).
 - [x] Kiểm tra chữ bôi đen: cả câu hoặc đoạn văn thì báo "quá dài" thay vì gửi AI và trả kết quả sai (0.16.1).
@@ -225,6 +246,15 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.18.0**
+  - Tab **Ví dụ**, **Đồng / Trái nghĩa**, **Họ từ** chuyển sang thẻ đọc như tab Nghĩa, mỗi tab có ✏️ Chỉnh sửa riêng:
+    - Ví dụ: câu tiếng Anh tô thuật ngữ, bản dịch tách dòng nghiêng; 🔊 và ⧉ ngay trên câu (bỏ nút "🔊 Nghe câu ví dụ" to); Hay đi với thành chip bấm để copy.
+    - Đồng / Trái nghĩa: hai nhóm viền xanh/đỏ, mỗi từ có IPA, nghĩa, 🔊 riêng, bấm để copy.
+    - Họ từ: pill loại từ có màu, sắp N → V → Adj → Adv, gạch chân phần gốc chung với thuật ngữ.
+  - Mặt sau thẻ Anki: bản dịch câu ví dụ xuống dòng nghiêng; đồng/trái nghĩa và họ từ in đậm từ, IPA nhạt; họ từ có pill màu.
+  - File mới `lib/fields.js`: đọc câu ví dụ và các dòng từ, dùng chung cho hộp thoại, trang Options và mặt sau thẻ.
+  - Copy không được (trang chặn clipboard) thì hiện ✗ thay vì im lặng.
 
 - **0.17.0**
   - Tab **Nghĩa** thiết kế lại thành thẻ đọc thay cho 2 ô nhập:

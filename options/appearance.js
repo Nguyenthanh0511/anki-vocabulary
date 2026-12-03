@@ -37,11 +37,12 @@ function buildPreview() {
   UI.fillContext(ctx, SAMPLE.sentence, SAMPLE.term);
   ctx.addEventListener("click", () => ctx.classList.toggle("open"));
   for (const k of ["ipa", "pos", "note", "technote", "example", "synonyms", "antonyms", "family"]) dlg.querySelector("#" + k).value = SAMPLE[k];
-  dlg.querySelector("#colloc").value = "";
+  dlg.querySelector("#colloc").value = "remove a taint\nnode taints and tolerations";
   dlg.addEventListener("input", growPreview);
   UI.setupTabs(dlg, growPreview).refreshDots();
   const f = collect();
-  UI.setupMeaning(dlg, { fields: { back: f.backField || "Back", extra: (f.extraField || "").trim() }, onToggle: growPreview });
+  // canSpeak: show the 🔊 buttons in the preview (they do nothing here).
+  UI.setupPanes(dlg, { fields: { back: f.backField || "Back", extra: (f.extraField || "").trim() }, term: SAMPLE.term, canSpeak: true, onToggle: growPreview });
 
   const toastHost = document.createElement("div");
   const tr = toastHost.attachShadow({ mode: "open" });
