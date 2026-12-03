@@ -84,7 +84,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     "queue-remove": ({ id }) => removeQueuedNote(id),
     "anki-status": handleAnkiStatus,
     undo: handleUndo,
-    speak: handleSpeak
+    speak: handleSpeak,
+    "open-from-icon": handleIconClick
   };
   const handler = handlers[msg?.type];
   if (!handler) return false;
@@ -93,6 +94,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     .catch((e) => sendResponse({ ok: false, error: e.message || String(e) }));
   return true; // async response
 });
+
+// The small icon next to a selection (lib/selection-icon.js) was clicked: same as Alt+Shift+T.
+async function handleIconClick({ text }, sender) {
+  if (sender?.tab?.id == null) return false;
+  await openDialog(sender.tab.id, sender.frameId ?? 0, text || null);
+  return true;
+}
 
 async function handleExplain({ term, sentence }) {
   const s = await loadSettings();

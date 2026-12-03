@@ -5,7 +5,7 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 
 ## Cách dùng
 
-1. Bôi đen thuật ngữ, chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+T**.
+1. Bôi đen thuật ngữ rồi bấm **icon nhỏ** hiện ngay cạnh chữ, hoặc chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+T**. Icon không hiện khi bôi đen cả đoạn dài (trên 120 ký tự) hoặc bôi đen trong ô nhập liệu; tắt hẳn icon trong Options → Giao diện.
 2. Hộp thoại tự chọn vị trí và cỡ theo độ dài chữ bôi đen: **1–2 từ** thì hộp cỡ vừa hiện **ngay dưới, lệch về bên phải** chữ, không che dòng chữ đang đọc (sát đáy màn hình thì lên phía trên chữ), **từ 3 từ trở lên** thì hộp to hơn hiện **giữa màn hình**. Hộp tự canh lại khi AI điền nội dung làm nó cao lên, không tràn khỏi màn hình. Trong hộp: thuật ngữ kèm phiên âm IPA, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nội dung chia 3 tab, tab nào có nội dung thì có chấm xanh:
    - **Nghĩa**: dòng loại từ kèm nghĩa ngắn, rồi ô **giải thích** (tối đa 2 câu, thêm 1 dòng ghi chú ngữ cảnh kỹ thuật như `Cloud: …` nếu có).
      - **Từ đơn**: mỗi dòng một từ loại, dòng đầu là loại đúng ngữ cảnh, vd `N: vết đánh dấu` / `V: đánh dấu`.
@@ -102,6 +102,7 @@ Trang Options, danh mục **Giao diện**, chỉnh bằng thanh trượt và có
 | Chiều cao tối đa ô nghĩa / các ô nhỏ (từ loại, ví dụ, đồng/trái nghĩa) | 220px / 120px | 100–500px / 60–300px |
 | Thông báo "Đã lưu" tự tắt sau | 4 giây | 2–15 giây |
 | Giao diện | Tự động theo hệ thống | Tự động / Sáng / Tối |
+| Icon cạnh chữ khi bôi đen | bật | Tắt thì chỉ mở hộp thoại bằng menu chuột phải hoặc Alt+Shift+T. |
 | Nhớ vị trí đã kéo | tắt | Bật thì hộp thoại mở lại đúng chỗ kéo lần trước. Nút **Đặt lại vị trí** để quay về vị trí tự động (cạnh chữ hoặc giữa màn hình). |
 
 Bấm **Lưu cài đặt**, lần mở hộp thoại tiếp theo sẽ dùng giao diện mới. **Khôi phục mặc định** đưa mọi giá trị về như bảng trên (vẫn cần bấm Lưu).
@@ -121,7 +122,8 @@ Trong trang Options, danh mục **AI**: chọn nhà cung cấp, dán API key, r�
 ## Cấu trúc
 
 ```
-manifest.json     # MV3, context menu, phím tắt Alt+Shift+T
+manifest.json     # MV3, context menu, phím tắt Alt+Shift+T, icon, content script icon nổi
+icons/            # icon16/32/48/128.png + icon.svg, vẽ bằng make_icons.py (Python thuần)
 background.js     # service worker: mở hộp thoại, gọi AnkiConnect / AI
 content.js        # inject khi cần: lấy selection + câu ngữ cảnh, hiển thị hộp thoại
 options.html      # trang cài đặt: menu danh mục + thanh Lưu
@@ -129,6 +131,7 @@ options/          # code trang cài đặt, mỗi danh mục một file
   core.js         #   gắn ô [data-setting], theo dõi thay đổi, Lưu, chuyển danh mục
   connection.js ai.js voice.js appearance.js queue.js about.js
   main.js         #   điểm vào
+lib/selection-icon.js # content script trên mọi trang: icon nhỏ cạnh chữ bôi đen, bấm để mở hộp thoại
 lib/settings.js   # giá trị mặc định, giới hạn của các tuỳ chọn giao diện
 lib/dialog-ui.js  # CSS + markup hộp thoại, dùng chung cho trang web và bản xem trước ở Options
 lib/anki.js       # client AnkiConnect (API v6)
@@ -159,6 +162,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Từ loại, đồng/trái nghĩa, popup chia tab (0.9.0) | Đạt (02/12, Chrome headless + node, AI giả lập) | 3 tab và chấm báo nội dung, sáng/tối, AI chỉ điền ô trống, Lưu gửi đủ trường, mặt sau thẻ chia mục, thẻ cũ trong hàng đợi vẫn lưu được, đọc được cả câu trả lời AI dạng cũ. Chưa gọi API Claude/DeepSeek thật. |
 | Giọng đọc OpenAI TTS (0.10.0) | Đạt (03/12, node + Chrome headless, API giả lập) | 17 kiểm tra: đọc từ và câu ví dụ (bỏ bản dịch), cache không gọi API lần 2, lưu thẻ dùng lại âm thanh đã cache, 2 file mp3 + `[sound:]` ở mặt sau, key sai thì thẻ vẫn lưu và báo thiếu âm thanh, tắt lưu âm thanh, Anki tắt vẫn vào hàng đợi. Chưa gọi API OpenAI thật, chưa nghe thử trên extension thật. |
 | Tách từ đơn / cụm từ (0.11.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 10 kiểm tra: cụm → một dòng NP, nhãn tiếng Việt/tiếng Anh đổi đúng (cụm danh từ → NP, noun → NP với cụm, phrasal verb → PhrV), từ đơn vẫn nhiều từ loại, giải thích + ghi chú không lặp nghĩa ngắn, collocation, đọc được câu trả lời bản 0.10, mặt sau thẻ có Giải thích và Hay đi với. Popup "insufficient funds" hiện đủ IPA cả cụm. Chưa gọi API thật. |
+| Icon extension + icon nổi khi bôi đen (0.16.0) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: 4 file PNG đúng cỡ 16/32/48/128, khai báo icon và content script trong manifest; bấm icon mở hộp thoại đúng tab và frame với chữ đã bôi đen; icon hiện ngay sau cuối chữ bôi đen, bấm vào không làm mất vùng bôi đen, ẩn khi bấm chỗ khác, khi bỏ bôi đen, khi bôi đen đoạn dài, trong ô nhập liệu, khi hộp thoại đang mở, khi tắt trong Options. Chưa thử trên Chrome thật. |
 | Tab Họ từ (0.15.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 14 kiểm tra: schema bắt buộc `family`, loại từ chỉ N/V/Adj/Adv; mỗi dòng `từ /IPA/ (loại) – nghĩa`, thiếu IPA vẫn gọn, tên loại đầy đủ đổi sang viết tắt; câu trả lời bản cũ không có `family` vẫn đọc được; mặt sau thẻ có mục Họ từ sau Đồng/Trái nghĩa; hàng đợi offline giữ trường mới; hộp thoại có tab Họ từ, AI điền và Lưu gửi đi. Chưa gọi API thật. |
 | Popup dưới từ vựng (0.14.1) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 8 kiểm tra: 1 từ → góc trên-trái của hộp ở góc dưới-phải của từ, không che dòng chữ, sau khi AI điền vẫn ở dưới; sát mép phải → dịch sang trái, vẫn ở dưới; sát đáy sau khi AI điền → lên trên từ, không che dòng; cụm dài vẫn ở giữa; thông báo gọn. Chưa thử trên Chrome thật. |
 | Bố cục hộp thoại theo độ dài (0.14.0) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 6 kiểm tra: 1 từ → bên phải chữ, ngang dòng, rộng 340px; 2 từ sát mép phải → sang bên trái chữ; cụm dài → rộng 510px, giữa màn hình; cụm dài sau khi AI điền → cao lên vẫn ở giữa; từ sát đáy màn hình sau khi AI điền → tự đẩy lên, không tràn; thông báo sau khi lưu cụm dài → gọn 340px, ở giữa. Chưa thử trên trang thật. |
@@ -170,15 +174,13 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ## Việc cần làm
 
-- [ ] Thiết kế và code icon cho extension:
-  - Bộ icon cho thanh công cụ và trang extensions (16/32/48/128px), khai báo `icons` và `action.default_icon` trong `manifest.json`.
-  - Icon nổi cạnh chữ mỗi khi bôi đen. Bấm vào thì mở hộp thoại lưu từ, giống phím tắt Alt+Shift+T.
 - [ ] Chọn deck ngay trong popup (tham khảo cách chọn sổ từ của eJOY):
   - Ô chọn deck ở chân hộp thoại, danh sách lấy từ Anki (AnkiConnect `deckNames`), nhớ deck dùng lần trước.
   - Có ích khi chia deck theo chủ đề (Kubernetes, Linux…).
 
 ### Đã làm
 
+- [x] Bộ icon extension (16/32/48/128px) và icon nổi cạnh chữ khi bôi đen, bấm vào mở hộp thoại lưu từ; bật/tắt trong Options (0.16.0).
 - [x] Tab **Họ từ** (word family, tham khảo eJOY): AI trả các từ cùng gốc kèm IPA, loại từ, nghĩa; mặt sau thẻ có mục Họ từ (0.15.0).
 - [x] Popup của 1–2 từ hiện ngay dưới từ vựng (lệch phải), không che dòng chữ đang đọc (0.14.1).
 - [x] Bố cục hộp thoại theo độ dài chữ bôi đen: 1–2 từ hiện cạnh phải chữ, cụm dài hiện to ở giữa màn hình, tự canh lại khi cao lên (0.14.0).
@@ -198,6 +200,14 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.16.0**
+  - Bộ **icon** cho extension: nền xanh bo góc, thẻ ghi nhớ trắng có dấu nhắc lệnh `>_`. Có cỡ 16/32/48/128px cho thanh công cụ và trang extensions; file `icons/icon.svg` và script vẽ lại `icons/make_icons.py`.
+  - **Icon nổi khi bôi đen**: bôi đen chữ trên bất kỳ trang nào thì một icon nhỏ hiện ngay sau chữ, bấm vào mở hộp thoại lưu từ (giống Alt+Shift+T).
+    - Không hiện khi bôi đen đoạn dài trên 120 ký tự, trong ô nhập liệu, hoặc khi hộp thoại đang mở.
+    - Tự ẩn khi bấm chỗ khác, cuộn trang, bỏ bôi đen hoặc nhấn Esc.
+    - Bật/tắt trong Options → Giao diện, mặc định bật.
+  - **Quyền mới**: để icon hiện trên mọi trang, extension có một content script nhỏ chạy trên tất cả trang web, nên Chrome báo extension "đọc và thay đổi dữ liệu trên mọi trang web". Script chỉ theo dõi việc bôi đen để hiện icon, không gửi dữ liệu đi đâu cho tới khi bạn bấm icon. Các tab đã mở trước khi cài hoặc reload extension phải tải lại trang mới có icon.
 
 - **0.15.0**
   - Tab mới **Họ từ** (word family) trong hộp thoại, tham khảo eJOY: các từ cùng gốc phổ biến, mỗi dòng `từ /IPA/ (loại) – nghĩa`, vd `deploy` → `deployment (N)`, `deployable (Adj)`, `redeploy (V)`.
