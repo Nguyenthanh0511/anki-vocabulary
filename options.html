@@ -191,10 +191,17 @@
         </select>
         <button id="ttsTest">🔊 Nghe thử</button>
         <div id="ttsTestResult" class="result"></div>
-        <label class="check"><input type="checkbox" id="ttsSaveToCard" data-setting="ttsSaveToCard"> Lưu vào thẻ Anki âm thanh đã nghe (thuật ngữ và câu ví dụ đã bấm 🔊)</label>
+        <label class="check"><input type="checkbox" id="ttsSaveToCard" data-setting="ttsSaveToCard"> Lưu giọng đọc vào thẻ Anki (thuật ngữ và câu ví dụ)</label>
+        <label for="ttsSaveMode">Khi lưu thẻ</label>
+        <select id="ttsSaveMode" data-setting="ttsSaveMode">
+          <option value="always">Luôn tạo giọng đọc (chưa nghe thì gọi OpenAI)</option>
+          <option value="heard">Tiết kiệm: chỉ âm thanh đã bấm 🔊 nghe</option>
+        </select>
         <label class="check"><input type="checkbox" id="ttsAutoPlay" data-setting="ttsAutoPlay"> Tự đọc thuật ngữ khi mở hộp thoại</label>
-        <div class="hint">Lưu thẻ không gọi API: thẻ chỉ kèm âm thanh bạn đã nghe bằng 🔊 trong hộp thoại (muốn có âm thanh câu ví dụ thì bấm 🔊 cạnh câu ví dụ trước khi lưu).
-          Âm thanh được giữ trên máy, nên mỗi từ chỉ tốn tiền lần nghe đầu tiên. Đổi model hoặc giọng thì phải nghe lại mới có âm thanh mới.</div>
+        <div class="hint"><b>Luôn tạo</b>: mỗi thẻ có giọng đọc thuật ngữ và câu ví dụ. Phần đã nghe bằng 🔊 lấy lại trên máy, không tốn thêm;
+          phần chưa nghe gọi OpenAI khi lưu (với <code>tts-1</code> khoảng 0,002 USD một thẻ). Thẻ vẫn vào Anki ngay, giọng được gắn sau vài giây.
+          <b>Tiết kiệm</b>: lưu thẻ không gọi API, chỉ kèm âm thanh bạn đã nghe trong hộp thoại.
+          Âm thanh được giữ trên máy, nên mỗi câu chỉ tốn tiền một lần. Đổi model hoặc giọng thì âm thanh cũ không được dùng lại.</div>
 
         <h3>Bộ đếm</h3>
         <p id="ttsStats">…</p>

@@ -25,7 +25,7 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 Thẻ tạo trong deck `DevOps Vocab`:
 
 - **Mặt trước:** thuật ngữ.
-- **Mặt sau:** chia mục có tiêu đề: IPA, Từ loại (loại đúng ngữ cảnh in đậm), Giải thích, Ví dụ, Hay đi với, Đồng nghĩa, Trái nghĩa, Họ từ, Ngữ cảnh (thuật ngữ in đậm ở câu ví dụ và câu ngữ cảnh), link nguồn. Mục trống thì không hiện. Nếu bật lưu âm thanh, cạnh IPA và câu ví dụ có file mp3 (`[sound:...]`), nghe được khi ôn trong Anki và AnkiDroid. Thẻ chỉ kèm âm thanh **đã nghe** bằng 🔊 trong hộp thoại (lưu thẻ không gọi API). Thẻ được lưu ngay với phần chữ, âm thanh được gắn vào ngay sau đó; thông báo đổi từ "đang thêm âm thanh…" sang 🔊 khi xong.
+- **Mặt sau:** chia mục có tiêu đề: IPA, Từ loại (loại đúng ngữ cảnh in đậm), Giải thích, Ví dụ, Hay đi với, Đồng nghĩa, Trái nghĩa, Họ từ, Ngữ cảnh (thuật ngữ in đậm ở câu ví dụ và câu ngữ cảnh), link nguồn. Mục trống thì không hiện. Nếu bật lưu âm thanh, cạnh IPA và câu ví dụ có file mp3 (`[sound:...]`), nghe được khi ôn trong Anki và AnkiDroid. Mặc định thẻ luôn có giọng đọc: phần đã nghe bằng 🔊 lấy lại trên máy, phần chưa nghe được tạo bằng OpenAI khi lưu (chế độ **Tiết kiệm** trong Options chỉ kèm âm thanh đã nghe). Thẻ được lưu ngay với phần chữ, âm thanh được gắn vào ngay sau đó; thông báo đổi từ "đang thêm âm thanh…" sang 🔊 khi xong.
 - **Tag:** `devops` và `src::<tên miền>`, ví dụ `src::kubernetes.io`.
 
 **Anki đang tắt vẫn lưu được.** Nếu Anki chưa mở, thẻ được lưu tạm vào hàng đợi trên máy (số trên icon extension là số thẻ đang chờ). Extension tự đẩy các thẻ này vào Anki khi bạn lưu từ tiếp theo lúc Anki đang mở, khi Chrome khởi động, và cứ 2 phút một lần nếu còn thẻ chờ. Danh mục **Hàng đợi** trong trang Options có danh sách thẻ chờ, nút **Đồng bộ ngay** và nút xoá từng thẻ. Thẻ đã có sẵn trong deck sẽ bị bỏ qua khi đồng bộ.
@@ -84,7 +84,7 @@ Bấm icon extension (hoặc chuột phải icon → **Tùy chọn**) để mở
 | 🔌 Kết nối | Origin cho CORS, AnkiConnect URL, nút Kiểm tra kết nối |
 | 🗂 Thẻ Anki | Deck, note type, tên trường mặt trước/sau, tag mặc định |
 | ✨ AI | Nhà cung cấp, API key, model, tự động giải thích |
-| 🔊 Giọng đọc | OpenAI API key, model (mặc định `tts-1`) và giọng TTS, nút Nghe thử, lưu âm thanh đã nghe vào thẻ, tự đọc khi mở hộp thoại, bộ đếm số lần gọi API / lấy từ cache |
+| 🔊 Giọng đọc | OpenAI API key, model (mặc định `tts-1`) và giọng TTS, nút Nghe thử, lưu giọng đọc vào thẻ (luôn tạo / tiết kiệm), tự đọc khi mở hộp thoại, bộ đếm số lần gọi API / lấy từ cache |
 | 🎨 Giao diện | Kích thước, cỡ chữ, sáng/tối, nhớ vị trí, xem trước |
 | ⏱ Hàng đợi | Thẻ lưu lúc Anki tắt, Đồng bộ ngay (số bên cạnh là số thẻ chờ) |
 | ℹ️ Giới thiệu | Phiên bản, phím tắt hiện tại, link hướng dẫn |
@@ -198,6 +198,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Sửa lỗi 🔊 "Receiving end does not exist" (0.16.2) | Đạt (03/12, node, Chrome giả lập) | 6 kiểm tra: bấm 🔊 lần đầu mở trang phát âm thanh, lần sau dùng lại; Chrome tự đóng trang đó thì 🔊 mở lại; đóng đúng lúc đang gửi thì mở lại và gửi lại một lần; Chrome cũ không có `getContexts` vẫn chạy. Cùng bài test với code cũ báo đúng lỗi `Receiving end does not exist`. Chưa nghe thử trên extension thật. |
 | Tab Nghĩa dạng thẻ đọc, trường Extra (0.17.0) | Đạt (03/12, node + Chrome headless, AI và Anki giả lập) | 30 kiểm tra node: AI trả riêng giải thích và ghi chú chuyên ngành, mặt sau có pill từ loại, nghĩa đầu in đậm, khung ghi chú 🛡️/💡, đặt trường Extra thì giải thích + ghi chú vào Extra và mặt sau không lặp lại, trường Extra trùng Back thì bỏ qua, hàng đợi giữ ghi chú, quy tắc 🛡️ không nhầm "author", "certain". 20 kiểm tra trên hộp thoại thật: mở ở chế độ đọc, pill Abbr/N, ngữ cảnh chữ nhạt, khung 🛡️, nhãn → Back / → Extra, tắt gạch đỏ chính tả ở cả 8 ô, Chỉnh sửa ↔ Xong, sửa xong thẻ đọc cập nhật, Lưu gửi đủ 3 phần, trạng thái trống. Ảnh chụp phát hiện và đã sửa lỗi thẻ đọc vẫn hiện khi đang sửa. Nút copy chỉ thử được phản hồi (headless không có clipboard), chưa thử copy thật và chưa thử trên Anki thật. |
 | Thẻ đọc cho tab Ví dụ, Đồng / Trái nghĩa, Họ từ (0.18.0) | Đạt (04/12, node + Chrome headless, AI giả lập) | 26 kiểm tra node: tách câu ví dụ / bản dịch (cả khi có ngoặc giữa câu, dịch ở dòng 2), tách dòng `từ /IPA/ (loại) – nghĩa` (thiếu phần, dấu `-`, từ có gạch nối), sắp họ từ N → V → Adj → Adv, tìm gốc từ (deploy/deployment, taint/untainted), mặt sau thẻ có bản dịch nghiêng, pill màu theo loại từ, escape HTML, thẻ cũ vẫn tạo được. 23 kiểm tra trên hộp thoại thật: 3 tab mở ở chế độ đọc, tô thuật ngữ trong câu, 3 chip Hay đi với, 🔊 câu ví dụ và 🔊 từng từ gửi đúng, không có key OpenAI thì không có 🔊, sửa → Xong cập nhật thẻ đọc, trái nghĩa rỗng → dòng nhạt, tab rỗng → gợi ý mở ô sửa, chấm xanh trên tab, Lưu gửi đúng dữ liệu. Bản xem trước trong Options hiện đủ 4 tab. Copy chỉ thử được phản hồi (headless không có clipboard); chưa thử trên Anki thật. |
+| Luôn tạo giọng đọc khi lưu (0.19.0) | Đạt (04/12, node, Anki và OpenAI giả lập) | 13 kiểm tra: mặc định "luôn tạo"; chưa nghe 🔊 vẫn có 2 âm thanh (thuật ngữ + câu ví dụ, câu ví dụ chỉ gửi phần tiếng Anh), thẻ vào Anki trước rồi gắn giọng; phần đã có trong cache không gọi lại API; không có key OpenAI thì không tạo; key sai thì thẻ vẫn lưu và thông báo thiếu âm thanh; tắt lưu giọng thì không gọi API; chế độ tiết kiệm giữ như 0.13.0 (23 kiểm tra cũ vẫn qua); thẻ trong hàng đợi được tạo giọng khi Anki mở. Chưa thử với OpenAI và Anki thật. |
 | Icon extension + icon nổi khi bôi đen (0.16.0) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: 4 file PNG đúng cỡ 16/32/48/128, khai báo icon và content script trong manifest; bấm icon mở hộp thoại đúng tab và frame với chữ đã bôi đen; icon hiện ngay sau cuối chữ bôi đen, bấm vào không làm mất vùng bôi đen, ẩn khi bấm chỗ khác, khi bỏ bôi đen, khi bôi đen đoạn dài, trong ô nhập liệu, khi hộp thoại đang mở, khi tắt trong Options. Chưa thử trên Chrome thật. |
 | Tab Họ từ (0.15.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 14 kiểm tra: schema bắt buộc `family`, loại từ chỉ N/V/Adj/Adv; mỗi dòng `từ /IPA/ (loại) – nghĩa`, thiếu IPA vẫn gọn, tên loại đầy đủ đổi sang viết tắt; câu trả lời bản cũ không có `family` vẫn đọc được; mặt sau thẻ có mục Họ từ sau Đồng/Trái nghĩa; hàng đợi offline giữ trường mới; hộp thoại có tab Họ từ, AI điền và Lưu gửi đi. Chưa gọi API thật. |
 | Popup dưới từ vựng (0.14.1) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 8 kiểm tra: 1 từ → góc trên-trái của hộp ở góc dưới-phải của từ, không che dòng chữ, sau khi AI điền vẫn ở dưới; sát mép phải → dịch sang trái, vẫn ở dưới; sát đáy sau khi AI điền → lên trên từ, không che dòng; cụm dài vẫn ở giữa; thông báo gọn. Chưa thử trên Chrome thật. |
@@ -222,6 +223,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ### Đã làm
 
+- [x] Lưu thẻ luôn có giọng đọc thuật ngữ và câu ví dụ, kể cả khi chưa bấm 🔊; chế độ tiết kiệm vẫn chọn được trong Options (0.19.0).
 - [x] Thẻ đọc cho tab **Ví dụ** (câu + bản dịch, chip Hay đi với), **Đồng / Trái nghĩa** và **Họ từ** (từ, IPA, nghĩa, pill loại từ, 🔊 từng từ, bấm để copy); mặt sau thẻ Anki cùng kiểu (0.18.0).
 - [x] Tab **Nghĩa** dạng thẻ đọc: pill từ loại + nghĩa in đậm có nút copy, ngữ cảnh chữ nhạt, khung ghi chú 🛡️/💡, chỉ sửa khi bấm ✏️ Chỉnh sửa; tuỳ chọn trường Extra/Notes cho thẻ Anki (0.17.0).
 - [x] Sửa lỗi thỉnh thoảng bấm 🔊 báo `Could not establish connection. Receiving end does not exist.` (0.16.2).
@@ -246,6 +248,13 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.19.0**
+  - Lưu thẻ **luôn có giọng đọc** (thuật ngữ và câu ví dụ), kể cả khi chưa bấm 🔊 trong hộp thoại. Từ 0.13.0 thẻ chỉ kèm âm thanh đã nghe, nên quên bấm 🔊 là thẻ không có giọng.
+  - Phần đã nghe lấy lại từ cache, không tốn thêm; phần chưa nghe gọi OpenAI lúc lưu (với `tts-1` khoảng 0,002 USD một thẻ). Thuật ngữ và câu ví dụ được tạo cùng lúc.
+  - Thẻ vẫn vào Anki ngay với phần chữ, giọng được gắn sau vài giây (thông báo "đang thêm âm thanh…" rồi 🔊). Lỗi OpenAI thì thẻ vẫn lưu, thông báo ghi thiếu âm thanh.
+  - Options → Giọng đọc → **Khi lưu thẻ**: "Luôn tạo giọng đọc" (mặc định) hoặc "Tiết kiệm: chỉ âm thanh đã bấm 🔊 nghe" (như 0.13.0).
+  - Thẻ đã lưu trước đây không có giọng sẽ không tự được thêm: xoá thẻ trong Anki rồi lưu lại.
 
 - **0.18.0**
   - Tab **Ví dụ**, **Đồng / Trái nghĩa**, **Họ từ** chuyển sang thẻ đọc như tab Nghĩa, mỗi tab có ✏️ Chỉnh sửa riêng:
