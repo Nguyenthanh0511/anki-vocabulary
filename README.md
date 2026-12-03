@@ -14,6 +14,7 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
      - Nhãn cụm từ: **NP** cụm danh từ, **VP** cụm động từ, **PhrV** phrasal verb (vd `roll back`), **AdjP** cụm tính từ, **AdvP** cụm trạng từ, **PrepP** cụm giới từ, **Idiom** thành ngữ.
    - **Ví dụ**: một câu ví dụ tiếng Anh kèm bản dịch. Với cụm từ có thêm mục **Hay đi với**: 2–3 cụm hay dùng (collocation), vd `due to insufficient funds`.
    - **Đồng / Trái nghĩa**: mỗi dòng một từ dạng `mark /mɑːrk/ – đánh dấu`.
+   - **Họ từ** (word family): các từ cùng gốc, mỗi dòng dạng `deployment /dɪˈplɔɪmənt/ (N) – sự triển khai`. Cụm từ thường không có, trừ dạng gộp phổ biến (`roll back` → `rollback`).
 
    Có OpenAI API key (danh mục **Giọng đọc**) thì có nút **🔊** cạnh thuật ngữ để nghe phát âm, và nút **🔊 Nghe câu ví dụ** trong tab Ví dụ (chỉ đọc phần tiếng Anh, bỏ bản dịch trong ngoặc).
 
@@ -24,7 +25,7 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 Thẻ tạo trong deck `DevOps Vocab`:
 
 - **Mặt trước:** thuật ngữ.
-- **Mặt sau:** chia mục có tiêu đề: IPA, Từ loại (loại đúng ngữ cảnh in đậm), Giải thích, Ví dụ, Hay đi với, Đồng nghĩa, Trái nghĩa, Ngữ cảnh (thuật ngữ in đậm ở câu ví dụ và câu ngữ cảnh), link nguồn. Mục trống thì không hiện. Nếu bật lưu âm thanh, cạnh IPA và câu ví dụ có file mp3 (`[sound:...]`), nghe được khi ôn trong Anki và AnkiDroid. Thẻ chỉ kèm âm thanh **đã nghe** bằng 🔊 trong hộp thoại (lưu thẻ không gọi API). Thẻ được lưu ngay với phần chữ, âm thanh được gắn vào ngay sau đó; thông báo đổi từ "đang thêm âm thanh…" sang 🔊 khi xong.
+- **Mặt sau:** chia mục có tiêu đề: IPA, Từ loại (loại đúng ngữ cảnh in đậm), Giải thích, Ví dụ, Hay đi với, Đồng nghĩa, Trái nghĩa, Họ từ, Ngữ cảnh (thuật ngữ in đậm ở câu ví dụ và câu ngữ cảnh), link nguồn. Mục trống thì không hiện. Nếu bật lưu âm thanh, cạnh IPA và câu ví dụ có file mp3 (`[sound:...]`), nghe được khi ôn trong Anki và AnkiDroid. Thẻ chỉ kèm âm thanh **đã nghe** bằng 🔊 trong hộp thoại (lưu thẻ không gọi API). Thẻ được lưu ngay với phần chữ, âm thanh được gắn vào ngay sau đó; thông báo đổi từ "đang thêm âm thanh…" sang 🔊 khi xong.
 - **Tag:** `devops` và `src::<tên miền>`, ví dụ `src::kubernetes.io`.
 
 **Anki đang tắt vẫn lưu được.** Nếu Anki chưa mở, thẻ được lưu tạm vào hàng đợi trên máy (số trên icon extension là số thẻ đang chờ). Extension tự đẩy các thẻ này vào Anki khi bạn lưu từ tiếp theo lúc Anki đang mở, khi Chrome khởi động, và cứ 2 phút một lần nếu còn thẻ chờ. Danh mục **Hàng đợi** trong trang Options có danh sách thẻ chờ, nút **Đồng bộ ngay** và nút xoá từng thẻ. Thẻ đã có sẵn trong deck sẽ bị bỏ qua khi đồng bộ.
@@ -158,6 +159,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Từ loại, đồng/trái nghĩa, popup chia tab (0.9.0) | Đạt (02/12, Chrome headless + node, AI giả lập) | 3 tab và chấm báo nội dung, sáng/tối, AI chỉ điền ô trống, Lưu gửi đủ trường, mặt sau thẻ chia mục, thẻ cũ trong hàng đợi vẫn lưu được, đọc được cả câu trả lời AI dạng cũ. Chưa gọi API Claude/DeepSeek thật. |
 | Giọng đọc OpenAI TTS (0.10.0) | Đạt (03/12, node + Chrome headless, API giả lập) | 17 kiểm tra: đọc từ và câu ví dụ (bỏ bản dịch), cache không gọi API lần 2, lưu thẻ dùng lại âm thanh đã cache, 2 file mp3 + `[sound:]` ở mặt sau, key sai thì thẻ vẫn lưu và báo thiếu âm thanh, tắt lưu âm thanh, Anki tắt vẫn vào hàng đợi. Chưa gọi API OpenAI thật, chưa nghe thử trên extension thật. |
 | Tách từ đơn / cụm từ (0.11.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 10 kiểm tra: cụm → một dòng NP, nhãn tiếng Việt/tiếng Anh đổi đúng (cụm danh từ → NP, noun → NP với cụm, phrasal verb → PhrV), từ đơn vẫn nhiều từ loại, giải thích + ghi chú không lặp nghĩa ngắn, collocation, đọc được câu trả lời bản 0.10, mặt sau thẻ có Giải thích và Hay đi với. Popup "insufficient funds" hiện đủ IPA cả cụm. Chưa gọi API thật. |
+| Tab Họ từ (0.15.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 14 kiểm tra: schema bắt buộc `family`, loại từ chỉ N/V/Adj/Adv; mỗi dòng `từ /IPA/ (loại) – nghĩa`, thiếu IPA vẫn gọn, tên loại đầy đủ đổi sang viết tắt; câu trả lời bản cũ không có `family` vẫn đọc được; mặt sau thẻ có mục Họ từ sau Đồng/Trái nghĩa; hàng đợi offline giữ trường mới; hộp thoại có tab Họ từ, AI điền và Lưu gửi đi. Chưa gọi API thật. |
 | Popup dưới từ vựng (0.14.1) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 8 kiểm tra: 1 từ → góc trên-trái của hộp ở góc dưới-phải của từ, không che dòng chữ, sau khi AI điền vẫn ở dưới; sát mép phải → dịch sang trái, vẫn ở dưới; sát đáy sau khi AI điền → lên trên từ, không che dòng; cụm dài vẫn ở giữa; thông báo gọn. Chưa thử trên Chrome thật. |
 | Bố cục hộp thoại theo độ dài (0.14.0) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 6 kiểm tra: 1 từ → bên phải chữ, ngang dòng, rộng 340px; 2 từ sát mép phải → sang bên trái chữ; cụm dài → rộng 510px, giữa màn hình; cụm dài sau khi AI điền → cao lên vẫn ở giữa; từ sát đáy màn hình sau khi AI điền → tự đẩy lên, không tràn; thông báo sau khi lưu cụm dài → gọn 340px, ở giữa. Chưa thử trên trang thật. |
 | Giảm chi phí giọng đọc (0.13.0) | Đạt (03/12, node + Chrome headless, Anki/OpenAI giả lập) | 23 kiểm tra: mặc định `tts-1`, không gửi câu hướng dẫn giọng (cả với `gpt-4o-mini-tts`); bộ đếm gọi API, số ký tự, lấy từ cache, đặt lại; lưu thẻ không gọi API, chỉ gắn âm thanh đã nghe (chỉ thuật ngữ, cả hai, hoặc không có gì); âm thanh nghe bằng model khác không bị dùng lại; tắt lưu âm thanh; không có key vẫn gắn được âm thanh đã nghe; hoàn tác, lỗi cập nhật thẻ, hàng đợi offline. Chưa thử với Anki và OpenAI thật. |
@@ -174,12 +176,10 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [ ] Chọn deck ngay trong popup (tham khảo cách chọn sổ từ của eJOY):
   - Ô chọn deck ở chân hộp thoại, danh sách lấy từ Anki (AnkiConnect `deckNames`), nhớ deck dùng lần trước.
   - Có ích khi chia deck theo chủ đề (Kubernetes, Linux…).
-- [ ] Tab **Họ từ** (word family, tham khảo eJOY):
-  - Các dạng cùng gốc kèm từ loại và nghĩa ngắn, vd `taint` → `tainted`, `untainted`; `deploy` → `deployment`, `deployable`.
-  - AI chỉ cần trả thêm một trường; mặt sau thẻ có thêm mục Họ từ.
 
 ### Đã làm
 
+- [x] Tab **Họ từ** (word family, tham khảo eJOY): AI trả các từ cùng gốc kèm IPA, loại từ, nghĩa; mặt sau thẻ có mục Họ từ (0.15.0).
 - [x] Popup của 1–2 từ hiện ngay dưới từ vựng (lệch phải), không che dòng chữ đang đọc (0.14.1).
 - [x] Bố cục hộp thoại theo độ dài chữ bôi đen: 1–2 từ hiện cạnh phải chữ, cụm dài hiện to ở giữa màn hình, tự canh lại khi cao lên (0.14.0).
 - [x] Giảm chi phí giọng đọc: bỏ câu hướng dẫn giọng, lưu thẻ chỉ dùng âm thanh đã nghe, bộ đếm trong Options, mặc định `tts-1` (0.13.0).
@@ -198,6 +198,11 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.15.0**
+  - Tab mới **Họ từ** (word family) trong hộp thoại, tham khảo eJOY: các từ cùng gốc phổ biến, mỗi dòng `từ /IPA/ (loại) – nghĩa`, vd `deploy` → `deployment (N)`, `deployable (Adj)`, `redeploy (V)`.
+  - AI trả thêm trường `family` (2–5 từ có thật, loại từ N/V/Adj/Adv). Cụm từ thường để trống, trừ dạng gộp phổ biến như `roll back` → `rollback`.
+  - Mặt sau thẻ có thêm mục **Họ từ** sau Đồng/Trái nghĩa. Hàng đợi offline và bản xem trước trong Options có trường mới.
 
 - **0.14.1**
   - Popup của 1–2 từ hạ xuống **ngay dưới từ vựng**: góc trên-trái của hộp nằm ở góc dưới-phải của chữ bôi đen, nên phần chữ phía sau từ trên cùng dòng không bị che (bản 0.14.0 đặt hộp ngang hàng với từ).

@@ -185,6 +185,7 @@
     const synonyms = $("#synonyms");
     const antonyms = $("#antonyms");
     const colloc = $("#colloc");
+    const family = $("#family");
     const status = $(".status");
     const chip = $(".chip");
     const explainBtn = $(".ai");
@@ -283,6 +284,7 @@
         fill(synonyms, r.synonyms);
         fill(antonyms, r.antonyms);
         fill(colloc, r.collocations);
+        fill(family, r.family);
         fitIpa();
         if (!r.antonyms && !antonyms.value.trim()) antonyms.placeholder = "Không có từ trái nghĩa phù hợp.";
         tabs.refreshDots();
@@ -326,6 +328,7 @@
         synonyms: synonyms.value,
         antonyms: antonyms.value,
         collocations: colloc.value,
+        family: family.value,
         sentence,
         url: location.href,
         title: document.title

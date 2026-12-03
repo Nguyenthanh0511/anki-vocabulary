@@ -22,7 +22,8 @@ const SAMPLE = {
   ipa: "/teɪnt/",
   pos: "N: vết đánh dấu (node)\nV: đánh dấu, làm hỏng",
   synonyms: "mark /mɑːrk/ – đánh dấu\nflag /flæɡ/ – gắn cờ",
-  antonyms: "toleration /ˌtɒləˈreɪʃn/ – sự chấp nhận (taint)"
+  antonyms: "toleration /ˌtɒləˈreɪʃn/ – sự chấp nhận (taint)",
+  family: "tainted /ˈteɪntɪd/ (Adj) – bị đánh dấu\nuntainted /ʌnˈteɪntɪd/ (Adj) – không bị đánh dấu"
 };
 
 function buildPreview() {
@@ -36,7 +37,7 @@ function buildPreview() {
   const ctx = dlg.querySelector(".ctx");
   UI.fillContext(ctx, SAMPLE.sentence, SAMPLE.term);
   ctx.addEventListener("click", () => ctx.classList.toggle("open"));
-  for (const k of ["ipa", "pos", "note", "example", "synonyms", "antonyms"]) dlg.querySelector("#" + k).value = SAMPLE[k];
+  for (const k of ["ipa", "pos", "note", "example", "synonyms", "antonyms", "family"]) dlg.querySelector("#" + k).value = SAMPLE[k];
   dlg.querySelector("#colloc").value = "";
   dlg.addEventListener("input", growPreview);
   UI.setupTabs(dlg, growPreview).refreshDots();

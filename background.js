@@ -100,7 +100,7 @@ async function handleExplain({ term, sentence }) {
     s.provider === "deepseek"
       ? await explainWithDeepSeek({ apiKey: s.deepseekApiKey, model: s.deepseekModel, term, sentence })
       : await explainWithClaude({ apiKey: s.anthropicApiKey, model: s.claudeModel, term, sentence });
-  return parseExplain(text); // { ipa, pos, meaning, example, collocations, synonyms, antonyms }
+  return parseExplain(text); // { ipa, pos, meaning, example, collocations, synonyms, antonyms, family }
 }
 
 // The card goes into Anki with text only and the dialog gets its answer at once; the sounds
@@ -255,7 +255,7 @@ function hostTag(url) {
 // Back of the card: one titled section per part, in the order of the dialog tabs.
 // Fields missing on old queued cards are simply skipped.
 // sounds: { term, example } "[sound:file.mp3]" tags from cardSounds, or empty.
-function buildBack({ term, ipa, pos, note, example, collocations, synonyms, antonyms, sentence, url, title }, sounds = {}) {
+function buildBack({ term, ipa, pos, note, example, collocations, synonyms, antonyms, family, sentence, url, title }, sounds = {}) {
   const termHtml = escapeHtml(term);
   const lines = (text) => escapeHtml(text.trim()).replace(/\n/g, "<br>");
   const parts = [];
@@ -276,6 +276,7 @@ function buildBack({ term, ipa, pos, note, example, collocations, synonyms, anto
   if (collocations?.trim()) section("Hay đi với", boldTerm(lines(collocations), termHtml));
   if (synonyms?.trim()) section("Đồng nghĩa", lines(synonyms));
   if (antonyms?.trim()) section("Trái nghĩa", lines(antonyms));
+  if (family?.trim()) section("Họ từ", lines(family));
   if (sentence?.trim()) section("Ngữ cảnh", `<i>${boldTerm(escapeHtml(sentence.trim()), termHtml)}</i>`);
   if (url) {
     parts.push(`<small><a href="${escapeHtml(url)}">${escapeHtml(title || hostTag(url) || url)}</a></small>`);
