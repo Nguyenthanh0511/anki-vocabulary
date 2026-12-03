@@ -5,7 +5,7 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
 
 ## Cách dùng
 
-1. Bôi đen thuật ngữ rồi bấm **icon nhỏ** hiện ngay cạnh chữ, hoặc chuột phải chọn **Lưu vào Anki**, hoặc nhấn **Alt+Shift+T**. Chỉ bôi đen **một từ hoặc cụm từ ngắn** (tối đa 8 từ, 80 ký tự, không chứa dấu kết thúc câu): bôi đen cả câu hoặc đoạn văn thì thay vì hộp thoại sẽ hiện **thông báo "Đoạn bôi đen quá dài"**, không gửi gì cho AI. Icon không hiện khi bôi đen cả đoạn dài (trên 120 ký tự) hoặc bôi đen trong ô nhập liệu; tắt hẳn icon trong Options → Giao diện.
+1. Bôi đen thuật ngữ bằng chuột là **hộp thoại tự mở** (mặc định; đổi thành "hiện icon, bấm mới mở" hoặc "không làm gì" trong Options → Giao diện → **Khi bôi đen chữ**). Cũng mở được bằng chuột phải chọn **Lưu vào Anki** hoặc **Alt+Shift+T**. Chỉ bôi đen **một từ hoặc cụm từ ngắn** (tối đa 8 từ, 80 ký tự, không chứa dấu kết thúc câu): bôi đen cả câu hoặc đoạn văn thì thay vì hộp thoại sẽ hiện **thông báo "Đoạn bôi đen quá dài"**, không gửi gì cho AI. Hộp thoại không tự mở khi bôi đen cả câu, đoạn văn hoặc chữ trong ô nhập liệu; bôi đen bằng bàn phím (Shift + mũi tên) thì hiện icon nhỏ cạnh chữ thay vì tự mở.
 2. Hộp thoại tự chọn vị trí và cỡ theo độ dài chữ bôi đen: **1–2 từ** thì hộp cỡ vừa hiện **ngay dưới, lệch về bên phải** chữ, không che dòng chữ đang đọc (sát đáy màn hình thì lên phía trên chữ), **từ 3 từ trở lên** thì hộp to hơn hiện **giữa màn hình**. Hộp tự canh lại khi AI điền nội dung làm nó cao lên, không tràn khỏi màn hình. Trong hộp: thuật ngữ kèm phiên âm IPA, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nội dung chia 3 tab, tab nào có nội dung thì có chấm xanh:
    - **Nghĩa**: dòng loại từ kèm nghĩa ngắn, rồi ô **giải thích** (tối đa 2 câu, thêm 1 dòng ghi chú ngữ cảnh kỹ thuật như `Cloud: …` nếu có).
      - **Từ đơn**: mỗi dòng một từ loại, dòng đầu là loại đúng ngữ cảnh, vd `N: vết đánh dấu` / `V: đánh dấu`.
@@ -102,7 +102,7 @@ Trang Options, danh mục **Giao diện**, chỉnh bằng thanh trượt và có
 | Chiều cao tối đa ô nghĩa / các ô nhỏ (từ loại, ví dụ, đồng/trái nghĩa) | 220px / 120px | 100–500px / 60–300px |
 | Thông báo "Đã lưu" tự tắt sau | 4 giây | 2–15 giây |
 | Giao diện | Tự động theo hệ thống | Tự động / Sáng / Tối |
-| Icon cạnh chữ khi bôi đen | bật | Tắt thì chỉ mở hộp thoại bằng menu chuột phải hoặc Alt+Shift+T. |
+| Khi bôi đen chữ | Tự mở hộp thoại | **Tự mở hộp thoại** / **Hiện icon nhỏ cạnh chữ, bấm vào mới mở** / **Không làm gì** (chỉ mở bằng menu chuột phải hoặc Alt+Shift+T). Bật Tự giải thích hoặc Tự đọc thì mỗi lần bôi đen gọi API một lần. |
 | Nhớ vị trí đã kéo | tắt | Bật thì hộp thoại mở lại đúng chỗ kéo lần trước. Nút **Đặt lại vị trí** để quay về vị trí tự động (cạnh chữ hoặc giữa màn hình). |
 
 Bấm **Lưu cài đặt**, lần mở hộp thoại tiếp theo sẽ dùng giao diện mới. **Khôi phục mặc định** đưa mọi giá trị về như bảng trên (vẫn cần bấm Lưu).
@@ -161,7 +161,7 @@ options/          # code trang cài đặt, mỗi danh mục một file
   core.js         #   gắn ô [data-setting], theo dõi thay đổi, Lưu, chuyển danh mục
   connection.js ai.js voice.js appearance.js queue.js about.js
   main.js         #   điểm vào
-lib/selection-icon.js # content script trên mọi trang: icon nhỏ cạnh chữ bôi đen, bấm để mở hộp thoại
+lib/selection-icon.js # content script trên mọi trang: bôi đen thì tự mở hộp thoại, hoặc hiện icon nhỏ cạnh chữ (theo cài đặt)
 lib/term.js       # kiểm tra chữ bôi đen: một từ / cụm ngắn, không phải câu hay đoạn văn
 lib/fields.js     # đọc các ô (câu ví dụ, dòng từ /IPA/ (loại) – nghĩa) cho thẻ đọc và mặt sau thẻ Anki
 lib/settings.js   # giá trị mặc định, giới hạn của các tuỳ chọn giao diện
@@ -200,6 +200,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Thẻ đọc cho tab Ví dụ, Đồng / Trái nghĩa, Họ từ (0.18.0) | Đạt (04/12, node + Chrome headless, AI giả lập) | 26 kiểm tra node: tách câu ví dụ / bản dịch (cả khi có ngoặc giữa câu, dịch ở dòng 2), tách dòng `từ /IPA/ (loại) – nghĩa` (thiếu phần, dấu `-`, từ có gạch nối), sắp họ từ N → V → Adj → Adv, tìm gốc từ (deploy/deployment, taint/untainted), mặt sau thẻ có bản dịch nghiêng, pill màu theo loại từ, escape HTML, thẻ cũ vẫn tạo được. 23 kiểm tra trên hộp thoại thật: 3 tab mở ở chế độ đọc, tô thuật ngữ trong câu, 3 chip Hay đi với, 🔊 câu ví dụ và 🔊 từng từ gửi đúng, không có key OpenAI thì không có 🔊, sửa → Xong cập nhật thẻ đọc, trái nghĩa rỗng → dòng nhạt, tab rỗng → gợi ý mở ô sửa, chấm xanh trên tab, Lưu gửi đúng dữ liệu. Bản xem trước trong Options hiện đủ 4 tab. Copy chỉ thử được phản hồi (headless không có clipboard); chưa thử trên Anki thật. |
 | Luôn tạo giọng đọc khi lưu (0.19.0) | Đạt (04/12, node, Anki và OpenAI giả lập) | 13 kiểm tra: mặc định "luôn tạo"; chưa nghe 🔊 vẫn có 2 âm thanh (thuật ngữ + câu ví dụ, câu ví dụ chỉ gửi phần tiếng Anh), thẻ vào Anki trước rồi gắn giọng; phần đã có trong cache không gọi lại API; không có key OpenAI thì không tạo; key sai thì thẻ vẫn lưu và thông báo thiếu âm thanh; tắt lưu giọng thì không gọi API; chế độ tiết kiệm giữ như 0.13.0 (23 kiểm tra cũ vẫn qua); thẻ trong hàng đợi được tạo giọng khi Anki mở. Chưa thử với OpenAI và Anki thật. |
 | Sửa lỗi 🔊 im lặng với một số từ (0.19.1) | Đạt (04/12, node + Chrome headless, OpenAI và Anki giả lập) | 10 kiểm tra node: file im lặng đã lưu cho "Username" được bỏ và tạo lại một lần, lần sau lấy từ cache; từ bình thường không bị ảnh hưởng; OpenAI trả im lặng 2 lần → báo lỗi rõ (độ dài, độ to), không lưu cache, không phát; lưu thẻ không gắn file im lặng (cả chế độ tiết kiệm); trang phát bản cũ không đo được → phát bình thường. 7 kiểm tra đo âm thanh thật trên Chrome: tiếng nói → nghe được, im lặng, quá nhỏ (-48 dB), quá ngắn (0,05 s) → không nghe được, dữ liệu hỏng → để trình phát báo lỗi; giải mã quá 1,5 s → vẫn phát. Chưa thử với file mp3 thật của OpenAI cho "Username". |
+| Tự mở hộp thoại khi bôi đen (0.20.0) | Đạt (04/12, node + Chrome headless) | 22 kiểm tra trên trang thật với script chọn chữ thật: mặc định bôi đen bằng chuột một từ là hộp thoại mở ngay, không hiện icon; nhả chuột lần nữa trên cùng vùng chọn không mở lại; chọn từ khác thì mở cho từ đó; cụm 2 từ mở; cả câu/đoạn văn và chữ trong ô nhập liệu không mở; bôi đen bằng bàn phím hiện icon; nhả chuột bên trong hộp thoại không tính; đổi sang "icon" trong Options có tác dụng ngay; chế độ icon: bấm icon mới mở; chế độ tắt và cài đặt cũ "bỏ tick icon" → không làm gì. 16 kiểm tra node: manifest nạp term.js trước script chọn chữ, mặc định "popup", đổi cài đặt cũ đúng, Options có 3 lựa chọn. Chưa thử trên Chrome thật. |
 | Icon extension + icon nổi khi bôi đen (0.16.0) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: 4 file PNG đúng cỡ 16/32/48/128, khai báo icon và content script trong manifest; bấm icon mở hộp thoại đúng tab và frame với chữ đã bôi đen; icon hiện ngay sau cuối chữ bôi đen, bấm vào không làm mất vùng bôi đen, ẩn khi bấm chỗ khác, khi bỏ bôi đen, khi bôi đen đoạn dài, trong ô nhập liệu, khi hộp thoại đang mở, khi tắt trong Options. Chưa thử trên Chrome thật. |
 | Tab Họ từ (0.15.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 14 kiểm tra: schema bắt buộc `family`, loại từ chỉ N/V/Adj/Adv; mỗi dòng `từ /IPA/ (loại) – nghĩa`, thiếu IPA vẫn gọn, tên loại đầy đủ đổi sang viết tắt; câu trả lời bản cũ không có `family` vẫn đọc được; mặt sau thẻ có mục Họ từ sau Đồng/Trái nghĩa; hàng đợi offline giữ trường mới; hộp thoại có tab Họ từ, AI điền và Lưu gửi đi. Chưa gọi API thật. |
 | Popup dưới từ vựng (0.14.1) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 8 kiểm tra: 1 từ → góc trên-trái của hộp ở góc dưới-phải của từ, không che dòng chữ, sau khi AI điền vẫn ở dưới; sát mép phải → dịch sang trái, vẫn ở dưới; sát đáy sau khi AI điền → lên trên từ, không che dòng; cụm dài vẫn ở giữa; thông báo gọn. Chưa thử trên Chrome thật. |
@@ -224,6 +225,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ### Đã làm
 
+- [x] Bôi đen chữ là tự mở hộp thoại; chọn trong Options → Giao diện: tự mở / hiện icon / không làm gì (0.20.0).
 - [x] Sửa lỗi bấm 🔊 ở một số từ (vd. "Username") không nghe thấy gì: phát hiện âm thanh im lặng, tạo lại, không gắn vào thẻ (0.19.1).
 - [x] Lưu thẻ luôn có giọng đọc thuật ngữ và câu ví dụ, kể cả khi chưa bấm 🔊; chế độ tiết kiệm vẫn chọn được trong Options (0.19.0).
 - [x] Thẻ đọc cho tab **Ví dụ** (câu + bản dịch, chip Hay đi với), **Đồng / Trái nghĩa** và **Họ từ** (từ, IPA, nghĩa, pill loại từ, 🔊 từng từ, bấm để copy); mặt sau thẻ Anki cùng kiểu (0.18.0).
@@ -250,6 +252,12 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.20.0**
+  - **Bôi đen là tự mở hộp thoại**: bôi đen bằng chuột một từ hoặc cụm ngắn (tối đa 8 từ) thì hộp thoại lưu từ mở ngay, không cần bấm icon.
+  - Options → Giao diện → **Khi bôi đen chữ**: "Tự mở hộp thoại" (mặc định), "Hiện icon nhỏ cạnh chữ, bấm vào mới mở" (như 0.16.0), "Không làm gì".
+  - Không tự mở khi bôi đen cả câu, đoạn văn, chữ trong ô nhập liệu, hoặc chữ bên trong hộp thoại. Nhả chuột lần nữa trên cùng vùng chọn không mở lại. Bôi đen bằng bàn phím thì hiện icon.
+  - Ai đã bỏ tick "Hiện icon nhỏ cạnh chữ" ở bản cũ thì được chuyển thành "Không làm gì".
 
 - **0.19.1**
   - Sửa lỗi bấm 🔊 ở một số từ (ví dụ "Username") không nghe thấy gì, trong khi từ khác vẫn nghe được.

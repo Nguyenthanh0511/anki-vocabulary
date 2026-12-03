@@ -231,7 +231,15 @@
           </select><span></span>
         </div>
         <label class="check"><input type="checkbox" id="rememberPosition" data-setting="rememberPosition"> Nhớ vị trí đã kéo (hộp thoại mở lại đúng chỗ kéo lần trước)</label>
-        <label class="check"><input type="checkbox" id="selectionIcon" data-setting="selectionIcon"> Hiện icon nhỏ cạnh chữ khi bôi đen (bấm vào để mở hộp thoại lưu từ)</label>
+        <label for="selectionMode">Khi bôi đen chữ</label>
+        <select id="selectionMode" data-setting="selectionMode">
+          <option value="popup">Tự mở hộp thoại lưu từ</option>
+          <option value="icon">Hiện icon nhỏ cạnh chữ, bấm vào mới mở</option>
+          <option value="off">Không làm gì (dùng Alt+Shift+T hoặc menu chuột phải)</option>
+        </select>
+        <div class="hint">Tự mở chỉ áp dụng khi bôi đen bằng chuột một từ hoặc cụm ngắn (tối đa 8 từ); cả câu, đoạn văn hay chữ trong ô nhập liệu thì không mở.
+          Bôi đen bằng bàn phím (Shift + mũi tên) thì hiện icon. Nếu bật <b>Tự giải thích</b> (danh mục AI) hoặc <b>Tự đọc</b> (Giọng đọc),
+          mỗi lần bôi đen sẽ gọi API một lần.</div>
         <button id="resetPosition">Đặt lại vị trí</button>
         <span class="hint" id="positionInfo"></span>
 

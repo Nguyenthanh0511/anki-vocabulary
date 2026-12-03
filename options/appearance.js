@@ -80,6 +80,7 @@ $("resetUi").addEventListener("click", () => {
   for (const k of SLIDERS) $(k).value = UI_LIMITS[k].def;
   $("theme").value = DEFAULT_SETTINGS.theme;
   $("rememberPosition").checked = DEFAULT_SETTINGS.rememberPosition;
+  $("selectionMode").value = DEFAULT_SETTINGS.selectionMode;
   notifyChange();
 });
 
