@@ -118,7 +118,7 @@
   function makeDraggable(host, el, onDrag, onDrop) {
     el.addEventListener("pointerdown", (e) => {
       // .read: the meaning text can be selected and copied by mouse.
-      if (e.button !== 0 || e.target.closest("textarea, input, button, a, .read")) return;
+      if (e.button !== 0 || e.target.closest("textarea, input, button, a, .read, .menu")) return;
       const r = host.getBoundingClientRect();
       const sx = e.clientX;
       const sy = e.clientY;
@@ -187,7 +187,7 @@
     setTimeout(close, Math.max(ui.toastSeconds, 8) * 1000);
   }
 
-  function openDialog({ selectionText, autoExplain, canExplain, canSpeak, autoSpeak, fields, ui: uiIn }) {
+  function openDialog({ selectionText, autoExplain, canExplain, canSpeak, autoSpeak, fields, deck, decks, ui: uiIn }) {
     document.getElementById("anki-devops-saver-host")?.remove();
     const { term, sentence, rect } = getSelectionInfo(selectionText);
     const problem = termProblem(term);
@@ -284,11 +284,27 @@
       onToggle: grow
     });
 
-    send({ type: "anki-status" }).then((res) => {
-      const st = res?.result;
+    // 📚 Deck for this card: starts at the deck saved to last time (background.js remembers it).
+    const picker = UI.setupDeckPicker(root, { deck, decks: decks || [], onChange: () => showChip() });
+    let ankiState = null; // answer of "anki-status"
+    let dupDecks = []; // decks that already have this term
+
+    // The chip in the header: Anki ready / closed / error, or that the term is already in a deck.
+    function showChip() {
+      const st = ankiState;
       if (!st) return;
       const waiting = st.pending ? ` · ${st.pending} chờ` : "";
-      if (st.ready) {
+      chip.title = "";
+      if (st.ready && dupDecks.includes(picker.value)) {
+        chip.textContent = "Đã có trong deck này";
+        chip.className = "chip warn";
+        chip.title = `“${term}” đã có trong deck ${picker.value}: Anki sẽ không lưu thẻ trùng. Chọn deck khác bằng 📚 nếu muốn lưu thêm.`;
+      } else if (st.ready && dupDecks.length) {
+        const more = dupDecks.length > 1 ? ` +${dupDecks.length - 1}` : "";
+        chip.textContent = `Đã có ở ${deckLeaf(dupDecks[0])}${more}`;
+        chip.className = "chip warn";
+        chip.title = `“${term}” đã có trong: ${dupDecks.join(", ")}. Vẫn lưu được vào deck đang chọn.`;
+      } else if (st.ready) {
         chip.textContent = "Anki sẵn sàng" + waiting;
         chip.className = "chip ok";
       } else if (st.offline) {
@@ -300,6 +316,14 @@
         chip.className = "chip err";
         chip.title = st.error || "";
       }
+    }
+    send({ type: "anki-status", term }).then((res) => {
+      const st = res?.result;
+      if (!st) return;
+      ankiState = st;
+      dupDecks = st.dupDecks || [];
+      picker.setDecks(st.decks);
+      showChip();
     });
 
     async function explain() {
@@ -377,6 +401,7 @@
         antonyms: antonyms.value,
         collocations: colloc.value,
         family: family.value,
+        deck: picker.value,
         sentence,
         url: location.href,
         title: document.title
@@ -384,15 +409,17 @@
       if (!res?.ok) {
         saveBtn.disabled = false;
         saveBtn.textContent = "Lưu vào Anki";
-        setStatus(res?.error || "Lỗi không xác định");
+        const dup = /duplicate/i.test(res?.error || "");
+        setStatus(dup ? `“${term}” đã có trong deck ${picker.value}. Chọn deck khác bằng 📚 nếu muốn lưu thêm.` : res?.error || "Lỗi không xác định");
         return;
       }
       const r = res.result;
+      const into = r.deckName ? ` vào ${deckLeaf(r.deckName)}` : "";
       if (r.queued) {
-        showToast({ icon: "⏱", cls: "warn", text: `Anki tắt · đã lưu tạm “${term}” (${r.pending} thẻ chờ)`, undo: { queueId: r.queueId } });
+        showToast({ icon: "⏱", cls: "warn", text: `Anki tắt · đã lưu tạm “${term}”${into} (${r.pending} thẻ chờ)`, undo: { queueId: r.queueId } });
         return;
       }
-      const saved = `Đã lưu “${term}”`;
+      const saved = `Đã lưu “${term}”${into}`;
       const t = showToast({ icon: "✓", cls: "ok", text: r.audioPending ? `${saved} · đang thêm âm thanh…` : saved, undo: { noteId: r.noteId } });
       if (!r.audioPending) return;
       onSaveAudio = ({ noteId, error }) => {

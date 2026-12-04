@@ -19,10 +19,12 @@ Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "b�
    Có OpenAI API key (danh mục **Giọng đọc**) thì có nút **🔊** cạnh thuật ngữ để nghe phát âm, và nút **🔊 Nghe câu ví dụ** trong tab Ví dụ (chỉ đọc phần tiếng Anh, bỏ bản dịch trong ngoặc).
 
    Mọi ô đều sửa được và có thể bỏ trống. Bấm **✨ AI** (cạnh nút Lưu) để AI (Claude hoặc DeepSeek) điền tất cả theo ngữ cảnh. AI chỉ điền vào ô còn trống, riêng ô nghĩa thì nối thêm. Từ không có trái nghĩa phù hợp thì AI để trống, không bịa. Nút AI chỉ hiện khi đã nhập API key.
-3. Bấm **Lưu vào Anki** (hoặc Ctrl+Enter). `Esc` hoặc ✕ để đóng. Hộp thoại che mất chữ? Giữ chuột trái ở tiêu đề hoặc chỗ trống bất kỳ (không phải ô nhập, nút bấm) rồi kéo sang chỗ khác.
+3. Chọn deck bằng nút **📚** ở góc dưới bên trái (mặc định là deck lần trước), rồi bấm **Lưu vào Anki** (hoặc Ctrl+Enter). `Esc` hoặc ✕ để đóng. Hộp thoại che mất chữ? Giữ chuột trái ở tiêu đề hoặc chỗ trống bất kỳ (không phải ô nhập, nút bấm) rồi kéo sang chỗ khác.
 4. Hộp thoại thu thành thông báo nhỏ, tự tắt sau 4 giây. Bấm **Hoàn tác** nếu lưu nhầm (xoá thẻ khỏi Anki, hoặc khỏi hàng đợi nếu Anki đang tắt).
 
-Thẻ tạo trong deck `DevOps Vocab`:
+Thẻ vào deck chọn ở nút **📚**. Danh sách deck lấy từ Anki; deck con hiện thụt lề (`DevOps::Kubernetes`); **＋ Deck mới…** để gõ tên deck mới, deck được tạo khi lưu. Hộp thoại nhớ deck chọn lần trước; deck mặc định (`DevOps Vocab`) đặt ở Options → Thẻ Anki. Nếu thuật ngữ đã có trong Anki, chip góc trên báo "Đã có ở <deck>" (vẫn lưu được vào deck khác) hoặc "Đã có trong deck này" (Anki sẽ không lưu trùng). Khi Anki tắt vẫn chọn được deck từ danh sách lần trước, thẻ chờ giữ đúng deck.
+
+Thẻ gồm:
 
 - **Mặt trước:** thuật ngữ.
 - **Mặt sau:** chia mục có tiêu đề: IPA, Từ loại (loại đúng ngữ cảnh in đậm), Giải thích, Ví dụ, Hay đi với, Đồng nghĩa, Trái nghĩa, Họ từ, Ngữ cảnh (thuật ngữ in đậm ở câu ví dụ và câu ngữ cảnh), link nguồn. Mục trống thì không hiện. Nếu bật lưu âm thanh, cạnh IPA và câu ví dụ có file mp3 (`[sound:...]`), nghe được khi ôn trong Anki và AnkiDroid. Mặc định thẻ luôn có giọng đọc: phần đã nghe bằng 🔊 lấy lại trên máy, phần chưa nghe được tạo bằng OpenAI khi lưu (chế độ **Tiết kiệm** trong Options chỉ kèm âm thanh đã nghe). Thẻ được lưu ngay với phần chữ, âm thanh được gắn vào ngay sau đó; thông báo đổi từ "đang thêm âm thanh…" sang 🔊 khi xong.
@@ -82,7 +84,7 @@ Bấm icon extension (hoặc chuột phải icon → **Tùy chọn**) để mở
 | Danh mục | Nội dung |
 |---|---|
 | 🔌 Kết nối | Origin cho CORS, AnkiConnect URL, nút Kiểm tra kết nối |
-| 🗂 Thẻ Anki | Deck, note type, tên trường mặt trước/sau, tag mặc định |
+| 🗂 Thẻ Anki | Deck mặc định, note type, tên trường mặt trước/sau, tag mặc định |
 | ✨ AI | Nhà cung cấp, API key, model, tự động giải thích |
 | 🔊 Giọng đọc | OpenAI API key, model (mặc định `tts-1`) và giọng TTS, nút Nghe thử, lưu giọng đọc vào thẻ (luôn tạo / tiết kiệm), tự đọc khi mở hộp thoại, bộ đếm số lần gọi API / lấy từ cache |
 | 🎨 Giao diện | Kích thước, cỡ chữ, sáng/tối, nhớ vị trí, xem trước |
@@ -201,6 +203,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Luôn tạo giọng đọc khi lưu (0.19.0) | Đạt (04/12, node, Anki và OpenAI giả lập) | 13 kiểm tra: mặc định "luôn tạo"; chưa nghe 🔊 vẫn có 2 âm thanh (thuật ngữ + câu ví dụ, câu ví dụ chỉ gửi phần tiếng Anh), thẻ vào Anki trước rồi gắn giọng; phần đã có trong cache không gọi lại API; không có key OpenAI thì không tạo; key sai thì thẻ vẫn lưu và thông báo thiếu âm thanh; tắt lưu giọng thì không gọi API; chế độ tiết kiệm giữ như 0.13.0 (23 kiểm tra cũ vẫn qua); thẻ trong hàng đợi được tạo giọng khi Anki mở. Chưa thử với OpenAI và Anki thật. |
 | Sửa lỗi 🔊 im lặng với một số từ (0.19.1) | Đạt (04/12, node + Chrome headless, OpenAI và Anki giả lập) | 10 kiểm tra node: file im lặng đã lưu cho "Username" được bỏ và tạo lại một lần, lần sau lấy từ cache; từ bình thường không bị ảnh hưởng; OpenAI trả im lặng 2 lần → báo lỗi rõ (độ dài, độ to), không lưu cache, không phát; lưu thẻ không gắn file im lặng (cả chế độ tiết kiệm); trang phát bản cũ không đo được → phát bình thường. 7 kiểm tra đo âm thanh thật trên Chrome: tiếng nói → nghe được, im lặng, quá nhỏ (-48 dB), quá ngắn (0,05 s) → không nghe được, dữ liệu hỏng → để trình phát báo lỗi; giải mã quá 1,5 s → vẫn phát. Chưa thử với file mp3 thật của OpenAI cho "Username". |
 | Tự mở hộp thoại khi bôi đen (0.20.0) | Đạt (04/12, node + Chrome headless) | 22 kiểm tra trên trang thật với script chọn chữ thật: mặc định bôi đen bằng chuột một từ là hộp thoại mở ngay, không hiện icon; nhả chuột lần nữa trên cùng vùng chọn không mở lại; chọn từ khác thì mở cho từ đó; cụm 2 từ mở; cả câu/đoạn văn và chữ trong ô nhập liệu không mở; bôi đen bằng bàn phím hiện icon; nhả chuột bên trong hộp thoại không tính; đổi sang "icon" trong Options có tác dụng ngay; chế độ icon: bấm icon mới mở; chế độ tắt và cài đặt cũ "bỏ tick icon" → không làm gì. 16 kiểm tra node: manifest nạp term.js trước script chọn chữ, mặc định "popup", đổi cài đặt cũ đúng, Options có 3 lựa chọn. Chưa thử trên Chrome thật. |
+| Chọn deck trong popup (0.21.0) | Đạt (04/12, node + Chrome headless) | 26 kiểm tra trên hộp thoại thật (AnkiConnect giả lập): nút 📚 hiện deck lần trước (tên ngắn, tooltip tên đủ); danh sách lấy từ Anki, deck cha trước deck con, deck con thụt lề (deck con không có deck cha trong danh sách thì hiện tên đầy đủ), "＋ Deck mới…" luôn thấy ở cuối danh sách dài, deck đang chọn có ✓ và được focus; ↑/↓ chuyển, Esc chỉ đóng danh sách; chọn deck → nút đổi; "＋ Deck mới…" mở ô nhập bắt đầu bằng deck cha, Esc huỷ, tên rỗng bị từ chối, Enter chọn deck mới (tên được làm gọn) và deck mới nằm đúng chỗ trong danh sách; chip "Đã có ở Linux" / "Đã có trong deck này"; Ctrl+Enter gửi deck, thông báo "Đã lưu … vào Terraform"; Anki tắt: vẫn chọn được deck đã nhớ, thẻ chờ vào đúng deck; lưu trùng → báo rõ tên deck. 32 kiểm tra node: addNote/createDeck dùng deck đã chọn, nhớ deck lần trước và quên khi đổi deck mặc định trong Options, danh sách deck lưu lại khi Anki tắt, tìm thẻ trùng (escape ký tự đặc biệt của Anki), hàng đợi giữ deck, thẻ chờ từ bản cũ vào deck mặc định. Chưa thử trên Chrome và Anki thật. |
 | Icon extension + icon nổi khi bôi đen (0.16.0) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: 4 file PNG đúng cỡ 16/32/48/128, khai báo icon và content script trong manifest; bấm icon mở hộp thoại đúng tab và frame với chữ đã bôi đen; icon hiện ngay sau cuối chữ bôi đen, bấm vào không làm mất vùng bôi đen, ẩn khi bấm chỗ khác, khi bỏ bôi đen, khi bôi đen đoạn dài, trong ô nhập liệu, khi hộp thoại đang mở, khi tắt trong Options. Chưa thử trên Chrome thật. |
 | Tab Họ từ (0.15.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 14 kiểm tra: schema bắt buộc `family`, loại từ chỉ N/V/Adj/Adv; mỗi dòng `từ /IPA/ (loại) – nghĩa`, thiếu IPA vẫn gọn, tên loại đầy đủ đổi sang viết tắt; câu trả lời bản cũ không có `family` vẫn đọc được; mặt sau thẻ có mục Họ từ sau Đồng/Trái nghĩa; hàng đợi offline giữ trường mới; hộp thoại có tab Họ từ, AI điền và Lưu gửi đi. Chưa gọi API thật. |
 | Popup dưới từ vựng (0.14.1) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 8 kiểm tra: 1 từ → góc trên-trái của hộp ở góc dưới-phải của từ, không che dòng chữ, sau khi AI điền vẫn ở dưới; sát mép phải → dịch sang trái, vẫn ở dưới; sát đáy sau khi AI điền → lên trên từ, không che dòng; cụm dài vẫn ở giữa; thông báo gọn. Chưa thử trên Chrome thật. |
@@ -219,12 +222,10 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
   - Hộp thoại riêng: ô Bản dịch và ô Thuật ngữ trong đoạn, bỏ các tab Từ loại, Đồng/Trái nghĩa, Họ từ.
   - Lưu vào Anki tuỳ chọn: mặt trước đoạn tiếng Anh, mặt sau bản dịch và danh sách thuật ngữ.
   - Nới giới hạn icon nổi (hiện 120 ký tự) để dùng được cho đoạn văn.
-- [ ] Chọn deck ngay trong popup (tham khảo cách chọn sổ từ của eJOY):
-  - Ô chọn deck ở chân hộp thoại, danh sách lấy từ Anki (AnkiConnect `deckNames`), nhớ deck dùng lần trước.
-  - Có ích khi chia deck theo chủ đề (Kubernetes, Linux…).
 
 ### Đã làm
 
+- [x] Chọn deck ngay trong popup (nút 📚): danh sách deck từ Anki, tạo deck mới, nhớ deck lần trước, báo khi từ đã có ở deck khác (0.21.0).
 - [x] Bôi đen chữ là tự mở hộp thoại; chọn trong Options → Giao diện: tự mở / hiện icon / không làm gì (0.20.0).
 - [x] Sửa lỗi bấm 🔊 ở một số từ (vd. "Username") không nghe thấy gì: phát hiện âm thanh im lặng, tạo lại, không gắn vào thẻ (0.19.1).
 - [x] Lưu thẻ luôn có giọng đọc thuật ngữ và câu ví dụ, kể cả khi chưa bấm 🔊; chế độ tiết kiệm vẫn chọn được trong Options (0.19.0).
@@ -252,6 +253,13 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.21.0**
+  - **Chọn deck ngay trong hộp thoại**: nút 📚 ở chân hộp thoại (thay dòng gợi ý phím tắt, gợi ý chuyển vào tooltip nút Lưu). Danh sách lấy từ Anki (`deckNames`), deck con thụt lề, dùng được bằng bàn phím (↑/↓, Enter, Esc).
+  - **＋ Deck mới…**: gõ tên (gợi ý sẵn deck cha, vd. `DevOps::`), deck được tạo khi lưu thẻ.
+  - Nhớ deck chọn lần trước. Đổi deck mặc định trong Options → Thẻ Anki thì hộp thoại quay về deck mặc định mới.
+  - Chip góc trên báo khi thuật ngữ đã có trong Anki: "Đã có ở Kubernetes" (deck khác, vẫn lưu được) hoặc "Đã có trong deck này". Lưu trùng thì báo rõ tên deck thay vì lỗi tiếng Anh của AnkiConnect.
+  - Thông báo sau khi lưu ghi tên deck. Anki tắt: vẫn chọn deck từ danh sách lần trước, thẻ chờ giữ deck đã chọn; danh mục Hàng đợi hiện deck của từng thẻ. Thẻ chờ từ bản cũ vào deck mặc định.
 
 - **0.20.0**
   - **Bôi đen là tự mở hộp thoại**: bôi đen bằng chuột một từ hoặc cụm ngắn (tối đa 8 từ) thì hộp thoại lưu từ mở ngay, không cần bấm icon.

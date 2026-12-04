@@ -43,6 +43,7 @@ function buildPreview() {
   const f = collect();
   // canSpeak: show the 🔊 buttons in the preview (they do nothing here).
   UI.setupPanes(dlg, { fields: { back: f.backField || "Back", extra: (f.extraField || "").trim() }, term: SAMPLE.term, canSpeak: true, onToggle: growPreview });
+  UI.setupDeckPicker(dlg, { deck: f.deckName || DEFAULT_SETTINGS.deckName });
 
   const toastHost = document.createElement("div");
   const tr = toastHost.attachShadow({ mode: "open" });

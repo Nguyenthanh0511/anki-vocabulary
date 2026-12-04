@@ -26,7 +26,7 @@ export async function renderQueue() {
     term.textContent = item.term;
     const meta = document.createElement("span");
     meta.className = "hint";
-    meta.textContent = ` – ${new Date(item.savedAt).toLocaleString("vi-VN")}`;
+    meta.textContent = ` – ${item.deck ? `📚 ${item.deck} · ` : ""}${new Date(item.savedAt).toLocaleString("vi-VN")}`;
     const del = document.createElement("button");
     del.textContent = "Xoá";
     del.addEventListener("click", async () => {

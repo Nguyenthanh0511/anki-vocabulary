@@ -53,6 +53,7 @@ async function openDialog(tabId, frameId, selectionText) {
     });
     const settings = await loadSettings();
     const ui = uiSettings(settings);
+    const { deck, decks } = await deckChoice(settings);
     if (ui.rememberPosition) {
       ui.position = (await chrome.storage.local.get("popupPosition")).popupPosition || null;
     }
@@ -66,6 +67,8 @@ async function openDialog(tabId, frameId, selectionText) {
         canSpeak: !!settings.openaiApiKey,
         autoSpeak: settings.ttsAutoPlay && !!settings.openaiApiKey,
         fields: { back: settings.backField, extra: extraFieldOf(settings) },
+        deck,
+        decks,
         ui
       },
       { frameId }
@@ -118,15 +121,19 @@ async function handleExplain({ term, sentence }) {
 // The card goes into Anki with text only and the dialog gets its answer at once; the sounds
 // (from the cache, or made with the TTS API) are then added to the card (attachSounds) and the
 // dialog's toast is told the outcome ("save-audio"), if it is still open.
-async function handleSave(input, sender) {
+async function handleSave(msg, sender) {
   const s = await loadSettings();
+  // The deck picked in the dialog (📚); older dialogs send none → the default deck.
+  const deck = normalizeDeck(msg.deck) || s.deckName;
+  const input = { ...msg, deck };
+  await rememberDeck(s, deck).catch(() => {}); // only a convenience: never blocks the save
   let noteId;
   try {
     noteId = await addCardToAnki(s, input);
   } catch (e) {
     if (e.code !== ANKI_UNREACHABLE) throw e;
     const { pending, id } = await enqueueNote(input);
-    return { queued: true, pending, queueId: id };
+    return { queued: true, pending, queueId: id, deckName: deck };
   }
   // Anki is up: push anything saved while it was closed (not awaited, the dialog need not wait).
   flushQueue().catch(() => {});
@@ -141,18 +148,54 @@ async function handleSave(input, sender) {
           .catch(() => {}); // tab closed or navigated away
       });
   }
-  return { noteId, deckName: s.deckName, audioPending };
+  return { noteId, deckName: deck, audioPending };
 }
 
-// For the status chip in the dialog: is AnkiConnect reachable, and how many cards wait.
-async function handleAnkiStatus() {
+// ---- Deck picker (📚 in the dialog) ----
+// "lastDeck" = { name, base }: the deck last saved to, and the default deck (Options) at that
+// time. Changing the default deck in Options makes the dialog start from the new default again.
+const DECK_LIST_KEY = "deckList"; // deck names last read from Anki, for when Anki is closed
+
+async function rememberDeck(s, deck) {
+  if (deck === s.deckName) return chrome.storage.local.remove("lastDeck");
+  return chrome.storage.local.set({ lastDeck: { name: deck, base: s.deckName } });
+}
+
+// → { deck: the deck to preselect, decks: known deck names }
+async function deckChoice(s) {
+  const { lastDeck, [DECK_LIST_KEY]: list } = await chrome.storage.local.get(["lastDeck", DECK_LIST_KEY]);
+  const last = lastDeck?.base === s.deckName ? normalizeDeck(lastDeck.name) : "";
+  return { deck: last || s.deckName, decks: Array.isArray(list) ? list : [] };
+}
+
+// Anki search for a field equal to text (the card front holds the term HTML-escaped).
+function fieldQuery(field, text) {
+  const esc = (v) => v.replace(/[\\"*_:]/g, (c) => "\\" + c);
+  return `"${esc(field)}:${esc(escapeHtml(text))}"`;
+}
+
+// Decks that already have a card whose front is this term (any note type with that field).
+async function decksWithTerm(s, term) {
+  const cards = await ankiInvoke(s.ankiUrl, "findCards", { query: fieldQuery(s.frontField, term) });
+  if (!cards?.length) return [];
+  const info = await ankiInvoke(s.ankiUrl, "cardsInfo", { cards: cards.slice(0, 50) });
+  return [...new Set(info.map((c) => c.deckName).filter(Boolean))];
+}
+
+// For the status chip in the dialog: is AnkiConnect reachable, how many cards wait, the decks
+// for the picker, and the decks that already hold this term (dupDecks).
+async function handleAnkiStatus({ term } = {}) {
   const s = await loadSettings();
   const pending = (await getQueue()).length;
   try {
-    await ankiInvoke(s.ankiUrl, "version");
-    return { ready: true, pending };
+    const decks = (await ankiInvoke(s.ankiUrl, "deckNames")) || [];
+    chrome.storage.local.set({ [DECK_LIST_KEY]: decks }).catch(() => {});
+    // A failed duplicate check must not turn the chip red: the card can still be saved.
+    const dupDecks = term ? await decksWithTerm(s, term).catch(() => []) : [];
+    return { ready: true, pending, decks, dupDecks };
   } catch (e) {
-    return { ready: false, offline: e.code === ANKI_UNREACHABLE, error: e.message, pending };
+    const { decks } = await deckChoice(s);
+    return { ready: false, offline: e.code === ANKI_UNREACHABLE, error: e.message, pending, decks, dupDecks: [] };
   }
 }
 
@@ -246,7 +289,8 @@ async function attachSounds(s, noteId, card) {
 // First step of a save: the note with text only. Also used by flushQueue. → noteId
 async function addCardToAnki(s, card) {
   const { term, url } = card;
-  await ankiInvoke(s.ankiUrl, "createDeck", { deck: s.deckName });
+  const deckName = normalizeDeck(card.deck) || s.deckName; // queued before 0.21.0: no deck
+  await ankiInvoke(s.ankiUrl, "createDeck", { deck: deckName });
 
   const tags = s.baseTags.split(/[\s,]+/).filter(Boolean);
   const host = hostTag(url);
@@ -260,7 +304,7 @@ async function addCardToAnki(s, card) {
   if (extra) fields[extra] = buildExtra(card);
   const noteId = await ankiInvoke(s.ankiUrl, "addNote", {
     note: {
-      deckName: s.deckName,
+      deckName,
       modelName: s.modelName,
       fields,
       tags,

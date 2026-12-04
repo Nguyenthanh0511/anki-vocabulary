@@ -110,8 +110,11 @@
         <h1>Thẻ Anki</h1>
         <p class="lead">Thẻ được tạo ở đâu và gồm những trường nào. Nếu Anki để giao diện tiếng Việt, tên note type và tên trường có thể khác
            <code>Basic / Front / Back</code>: bấm <b>Kiểm tra kết nối Anki</b> ở danh mục Kết nối để xem tên đúng.</p>
-        <label for="deckName">Deck</label>
+        <label for="deckName">Deck mặc định</label>
         <input type="text" id="deckName" data-setting="deckName">
+        <div class="hint">Trong hộp thoại lưu từ, nút <b>📚</b> ở góc dưới cho chọn deck khác (danh sách lấy từ Anki) hoặc tạo deck mới;
+          hộp thoại nhớ deck bạn chọn lần trước. Đổi deck mặc định ở đây thì hộp thoại quay về deck này.
+          Dùng <code>::</code> để tạo deck con, ví dụ <code>DevOps::Kubernetes</code>.</div>
         <label for="modelName">Note type</label>
         <input type="text" id="modelName" data-setting="modelName">
         <label for="frontField">Trường mặt trước</label>
