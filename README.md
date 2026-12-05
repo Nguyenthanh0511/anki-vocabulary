@@ -224,8 +224,9 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
   - Lưu vào Anki tuỳ chọn: mặt trước đoạn tiếng Anh, mặt sau bản dịch và danh sách thuật ngữ.
   - Nới giới hạn icon nổi (hiện 120 ký tự) để dùng được cho đoạn văn.
 
-### Đã layout
+### Đã làm
 
+- [x] Thẻ Anki: thuật ngữ và IPA chung một dòng ở mặt trước (`taint /teɪnt/`) (0.22.0).
 - [x] Chọn deck ngay trong popup (nút 📚): danh sách deck từ Anki, tạo deck mới, nhớ deck lần trước, báo khi từ đã có ở deck khác (0.21.0).
 - [x] Bôi đen chữ là tự mở hộp thoại; chọn trong Options → Giao diện: tự mở / hiện icon / không làm gì (0.20.0).
 - [x] Sửa lỗi bấm 🔊 ở một số từ (vd. "Username") không nghe thấy gì: phát hiện âm thanh im lặng, tạo lại, không gắn vào thẻ (0.19.1).
