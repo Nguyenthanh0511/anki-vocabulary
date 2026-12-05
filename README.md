@@ -26,8 +26,8 @@ Thẻ vào deck chọn ở nút **📚**. Danh sách deck lấy từ Anki; deck 
 
 Thẻ gồm:
 
-- **Mặt trước:** thuật ngữ.
-- **Mặt sau:** chia mục có tiêu đề: IPA, Từ loại (loại đúng ngữ cảnh in đậm), Giải thích, Ví dụ, Hay đi với, Đồng nghĩa, Trái nghĩa, Họ từ, Ngữ cảnh (thuật ngữ in đậm ở câu ví dụ và câu ngữ cảnh), link nguồn. Mục trống thì không hiện. Nếu bật lưu âm thanh, cạnh IPA và câu ví dụ có file mp3 (`[sound:...]`), nghe được khi ôn trong Anki và AnkiDroid. Mặc định thẻ luôn có giọng đọc: phần đã nghe bằng 🔊 lấy lại trên máy, phần chưa nghe được tạo bằng OpenAI khi lưu (chế độ **Tiết kiệm** trong Options chỉ kèm âm thanh đã nghe). Thẻ được lưu ngay với phần chữ, âm thanh được gắn vào ngay sau đó; thông báo đổi từ "đang thêm âm thanh…" sang 🔊 khi xong.
+- **Mặt trước:** thuật ngữ và IPA trên cùng một dòng, ví dụ `taint /teɪnt/` (IPA chữ nhỏ, nhạt hơn).
+- **Mặt sau:** mở đầu bằng nút phát âm thuật ngữ, rồi chia mục có tiêu đề: Từ loại (loại đúng ngữ cảnh in đậm), Giải thích, Ví dụ, Hay đi với, Đồng nghĩa, Trái nghĩa, Họ từ, Ngữ cảnh (thuật ngữ in đậm ở câu ví dụ và câu ngữ cảnh), link nguồn. Mục trống thì không hiện. Nếu bật lưu âm thanh, ở đầu mặt sau và cạnh câu ví dụ có file mp3 (`[sound:...]`), nghe được khi ôn trong Anki và AnkiDroid. Mặc định thẻ luôn có giọng đọc: phần đã nghe bằng 🔊 lấy lại trên máy, phần chưa nghe được tạo bằng OpenAI khi lưu (chế độ **Tiết kiệm** trong Options chỉ kèm âm thanh đã nghe). Thẻ được lưu ngay với phần chữ, âm thanh được gắn vào ngay sau đó; thông báo đổi từ "đang thêm âm thanh…" sang 🔊 khi xong.
 - **Tag:** `devops` và `src::<tên miền>`, ví dụ `src::kubernetes.io`.
 
 **Anki đang tắt vẫn lưu được.** Nếu Anki chưa mở, thẻ được lưu tạm vào hàng đợi trên máy (số trên icon extension là số thẻ đang chờ). Extension tự đẩy các thẻ này vào Anki khi bạn lưu từ tiếp theo lúc Anki đang mở, khi Chrome khởi động, và cứ 2 phút một lần nếu còn thẻ chờ. Danh mục **Hàng đợi** trong trang Options có danh sách thẻ chờ, nút **Đồng bộ ngay** và nút xoá từng thẻ. Thẻ đã có sẵn trong deck sẽ bị bỏ qua khi đồng bộ.
@@ -204,6 +204,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Sửa lỗi 🔊 im lặng với một số từ (0.19.1) | Đạt (04/12, node + Chrome headless, OpenAI và Anki giả lập) | 10 kiểm tra node: file im lặng đã lưu cho "Username" được bỏ và tạo lại một lần, lần sau lấy từ cache; từ bình thường không bị ảnh hưởng; OpenAI trả im lặng 2 lần → báo lỗi rõ (độ dài, độ to), không lưu cache, không phát; lưu thẻ không gắn file im lặng (cả chế độ tiết kiệm); trang phát bản cũ không đo được → phát bình thường. 7 kiểm tra đo âm thanh thật trên Chrome: tiếng nói → nghe được, im lặng, quá nhỏ (-48 dB), quá ngắn (0,05 s) → không nghe được, dữ liệu hỏng → để trình phát báo lỗi; giải mã quá 1,5 s → vẫn phát. Chưa thử với file mp3 thật của OpenAI cho "Username". |
 | Tự mở hộp thoại khi bôi đen (0.20.0) | Đạt (04/12, node + Chrome headless) | 22 kiểm tra trên trang thật với script chọn chữ thật: mặc định bôi đen bằng chuột một từ là hộp thoại mở ngay, không hiện icon; nhả chuột lần nữa trên cùng vùng chọn không mở lại; chọn từ khác thì mở cho từ đó; cụm 2 từ mở; cả câu/đoạn văn và chữ trong ô nhập liệu không mở; bôi đen bằng bàn phím hiện icon; nhả chuột bên trong hộp thoại không tính; đổi sang "icon" trong Options có tác dụng ngay; chế độ icon: bấm icon mới mở; chế độ tắt và cài đặt cũ "bỏ tick icon" → không làm gì. 16 kiểm tra node: manifest nạp term.js trước script chọn chữ, mặc định "popup", đổi cài đặt cũ đúng, Options có 3 lựa chọn. Chưa thử trên Chrome thật. |
 | Chọn deck trong popup (0.21.0) | Đạt (04/12, node + Chrome headless) | 26 kiểm tra trên hộp thoại thật (AnkiConnect giả lập): nút 📚 hiện deck lần trước (tên ngắn, tooltip tên đủ); danh sách lấy từ Anki, deck cha trước deck con, deck con thụt lề (deck con không có deck cha trong danh sách thì hiện tên đầy đủ), "＋ Deck mới…" luôn thấy ở cuối danh sách dài, deck đang chọn có ✓ và được focus; ↑/↓ chuyển, Esc chỉ đóng danh sách; chọn deck → nút đổi; "＋ Deck mới…" mở ô nhập bắt đầu bằng deck cha, Esc huỷ, tên rỗng bị từ chối, Enter chọn deck mới (tên được làm gọn) và deck mới nằm đúng chỗ trong danh sách; chip "Đã có ở Linux" / "Đã có trong deck này"; Ctrl+Enter gửi deck, thông báo "Đã lưu … vào Terraform"; Anki tắt: vẫn chọn được deck đã nhớ, thẻ chờ vào đúng deck; lưu trùng → báo rõ tên deck. 32 kiểm tra node: addNote/createDeck dùng deck đã chọn, nhớ deck lần trước và quên khi đổi deck mặc định trong Options, danh sách deck lưu lại khi Anki tắt, tìm thẻ trùng (escape ký tự đặc biệt của Anki), hàng đợi giữ deck, thẻ chờ từ bản cũ vào deck mặc định. Chưa thử trên Chrome và Anki thật. |
+| IPA trên mặt trước (0.22.0) | Đạt (05/12, node + ảnh xem trước) | 10 kiểm tra node: mặt trước thành `taint /teɪnt/` (IPA chữ nhỏ, nhạt), không có IPA thì chỉ có thuật ngữ như cũ, escape HTML, IPA không còn ở mặt sau, 🔊 mở đầu mặt sau ngay trên mục Nghĩa (không còn dòng riêng giữa hai vạch kẻ), thẻ trong hàng đợi cũng vậy, tìm thẻ trùng khớp cả mặt trước kiểu cũ lẫn kiểu mới. Chạy lại test cũ (deck, nghĩa, tab, giọng đọc, hàng đợi) đều đạt. Chưa thử trong Anki thật. |
 | Icon extension + icon nổi khi bôi đen (0.16.0) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: 4 file PNG đúng cỡ 16/32/48/128, khai báo icon và content script trong manifest; bấm icon mở hộp thoại đúng tab và frame với chữ đã bôi đen; icon hiện ngay sau cuối chữ bôi đen, bấm vào không làm mất vùng bôi đen, ẩn khi bấm chỗ khác, khi bỏ bôi đen, khi bôi đen đoạn dài, trong ô nhập liệu, khi hộp thoại đang mở, khi tắt trong Options. Chưa thử trên Chrome thật. |
 | Tab Họ từ (0.15.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 14 kiểm tra: schema bắt buộc `family`, loại từ chỉ N/V/Adj/Adv; mỗi dòng `từ /IPA/ (loại) – nghĩa`, thiếu IPA vẫn gọn, tên loại đầy đủ đổi sang viết tắt; câu trả lời bản cũ không có `family` vẫn đọc được; mặt sau thẻ có mục Họ từ sau Đồng/Trái nghĩa; hàng đợi offline giữ trường mới; hộp thoại có tab Họ từ, AI điền và Lưu gửi đi. Chưa gọi API thật. |
 | Popup dưới từ vựng (0.14.1) | Đạt (03/12, Chrome headless, cửa sổ 1280×800) | 8 kiểm tra: 1 từ → góc trên-trái của hộp ở góc dưới-phải của từ, không che dòng chữ, sau khi AI điền vẫn ở dưới; sát mép phải → dịch sang trái, vẫn ở dưới; sát đáy sau khi AI điền → lên trên từ, không che dòng; cụm dài vẫn ở giữa; thông báo gọn. Chưa thử trên Chrome thật. |
@@ -223,7 +224,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
   - Lưu vào Anki tuỳ chọn: mặt trước đoạn tiếng Anh, mặt sau bản dịch và danh sách thuật ngữ.
   - Nới giới hạn icon nổi (hiện 120 ký tự) để dùng được cho đoạn văn.
 
-### Đã làm
+### Đã layout
 
 - [x] Chọn deck ngay trong popup (nút 📚): danh sách deck từ Anki, tạo deck mới, nhớ deck lần trước, báo khi từ đã có ở deck khác (0.21.0).
 - [x] Bôi đen chữ là tự mở hộp thoại; chọn trong Options → Giao diện: tự mở / hiện icon / không làm gì (0.20.0).
@@ -253,6 +254,11 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.22.0**
+  - **Thuật ngữ và IPA chung một dòng ở mặt trước thẻ**: `taint /teɪnt/`, IPA chữ nhỏ và nhạt hơn. Trước đây IPA là dòng đầu của mặt sau nên khi lật thẻ thấy hai dòng tách nhau.
+  - Nút phát âm thuật ngữ vẫn ở mặt sau (không tự phát lúc hỏi), nằm ngay trên mục Nghĩa, không còn một dòng riêng giữa hai vạch kẻ.
+  - Chip "Đã có ở …" tìm được cả thẻ cũ (mặt trước chỉ có thuật ngữ) lẫn thẻ mới. Anki chỉ tự chặn thẻ trùng khi mặt trước giống hệt, nên lưu lại cùng từ với IPA khác sẽ không bị chặn: hãy để ý chip. Thẻ đã lưu trước đây không đổi.
 
 - **0.21.0**
   - **Chọn deck ngay trong hộp thoại**: nút 📚 ở chân hộp thoại (thay dòng gợi ý phím tắt, gợi ý chuyển vào tooltip nút Lưu). Danh sách lấy từ Anki (`deckNames`), deck con thụt lề, dùng được bằng bàn phím (↑/↓, Enter, Esc).

@@ -168,10 +168,13 @@ async function deckChoice(s) {
   return { deck: last || s.deckName, decks: Array.isArray(list) ? list : [] };
 }
 
-// Anki search for a field equal to text (the card front holds the term HTML-escaped).
+// Anki search for a card front holding this term: exactly the term (before 0.22.0), or the term
+// followed by its IPA span (frontHtml). The term is HTML-escaped as on the card.
 function fieldQuery(field, text) {
   const esc = (v) => v.replace(/[\\"*_:]/g, (c) => "\\" + c);
-  return `"${esc(field)}:${esc(escapeHtml(text))}"`;
+  const f = esc(field);
+  const t = esc(escapeHtml(text));
+  return `("${f}:${t}" OR "${f}:${t} <span*")`;
 }
 
 // Decks that already have a card whose front is this term (any note type with that field).
@@ -298,7 +301,7 @@ async function addCardToAnki(s, card) {
 
   const extra = extraFieldOf(s);
   const fields = {
-    [s.frontField]: escapeHtml(term),
+    [s.frontField]: frontHtml(card),
     [s.backField]: buildBack(card, {}, { split: !!extra })
   };
   if (extra) fields[extra] = buildExtra(card);
@@ -312,6 +315,15 @@ async function addCardToAnki(s, card) {
     }
   });
   return noteId;
+}
+
+// Card front: the term with its IPA on the same line, "taint /teɪnt/" (IPA lighter).
+// Before 0.22.0 the IPA was the first line of the back. The sound stays on the back, so it
+// does not play while the question is shown.
+function frontHtml({ term, ipa }) {
+  const i = String(ipa || "").trim();
+  const t = escapeHtml(term);
+  return i ? `${t} <span style="font-weight:normal;opacity:.65;font-size:.8em">${escapeHtml(i)}</span>` : t;
 }
 
 function hostTag(url) {
@@ -413,14 +425,12 @@ function buildExtra(card) {
 // sounds: { term, example } "[sound:file.mp3]" tags from cardSounds, or empty.
 // split: the explanation and tech note go to the Extra field (buildExtra), not here.
 function buildBack(card, sounds = {}, { split = false } = {}) {
-  const { term, ipa, pos, example, collocations, synonyms, antonyms, family, sentence, url, title } = card;
+  const { term, pos, example, collocations, synonyms, antonyms, family, sentence, url, title } = card;
   const termHtml = escapeHtml(term);
   const lines = linesHtml;
   const parts = [];
   const section = (heading, html) => parts.push(sectionHead(heading) + html);
 
-  const head = [ipa?.trim() && escapeHtml(ipa.trim()), sounds.term].filter(Boolean).join(" ");
-  if (head) parts.push(head);
   if (pos?.trim()) section("Nghĩa", coreMeaningHtml(pos));
   if (!split) parts.push(...contextSections(card));
   if (example?.trim()) section("Ví dụ", exampleHtml(example, termHtml, sounds.example));
@@ -432,7 +442,10 @@ function buildBack(card, sounds = {}, { split = false } = {}) {
   if (url) {
     parts.push(`<small><a href="${escapeHtml(url)}">${escapeHtml(title || hostTag(url) || url)}</a></small>`);
   }
-  return parts.join("<hr>");
+  // The IPA is on the front with the term (frontHtml); the term's sound opens the back,
+  // right above the first section (no line of its own between two rules).
+  const lead = sounds.term || "";
+  return lead && parts.length ? `${lead}<br>${parts.join("<hr>")}` : lead + parts.join("<hr>");
 }
 
 function boldTerm(html, termHtml) {
