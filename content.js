@@ -122,7 +122,10 @@
   function makeDraggable(host, el, onDrag, onDrop) {
     el.addEventListener("pointerdown", (e) => {
       // .read: the meaning text can be selected and copied by mouse.
-      if (e.button !== 0 || e.target.closest("textarea, input, button, a, .read, .menu")) return;
+      if (e.button !== 0 || e.target.closest("textarea, input, button, a, .read, .menu, .src")) return;
+      // A press on a scrollbar (the passage dialog's scrolling middle) scrolls, it does not drag.
+      const t = e.target;
+      if (t.clientWidth && (e.offsetX > t.clientWidth || e.offsetY > t.clientHeight)) return;
       const r = host.getBoundingClientRect();
       const sx = e.clientX;
       const sy = e.clientY;
