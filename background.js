@@ -48,6 +48,9 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
 // The toolbar button opens popup.html (manifest "default_popup"), not the Options page.
 
 // mode: "passage" forces the translation dialog; otherwise content.js picks it by the selection.
+// → "" when the dialog was sent, otherwise why not (the icon on the page shows it).
+// Needs host access to the page: "<all_urls>" (0.23.2) for the icon and auto-open, which give
+// no activeTab like the shortcut and the right-click menu do.
 async function openDialog(tabId, frameId, selectionText, { mode = "" } = {}) {
   try {
     await chrome.scripting.executeScript({
@@ -62,7 +65,9 @@ async function openDialog(tabId, frameId, selectionText, { mode = "" } = {}) {
   } catch (e) {
     // Pages like chrome://, the Web Store or PDF viewer cannot be scripted.
     console.warn("Không mở được hộp thoại trên trang này:", e);
+    return e.message || String(e);
   }
+  return "";
 }
 
 // What a dialog needs to know: keys set, Anki fields, decks, look. Also asked by popup.js.
@@ -107,7 +112,15 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 // The small icon next to a selection (lib/selection-icon.js) was clicked: same as Alt+Shift+T.
 async function handleIconClick({ text }, sender) {
   if (sender?.tab?.id == null) return false;
-  await openDialog(sender.tab.id, sender.frameId ?? 0, text || null);
+  const error = await openDialog(sender.tab.id, sender.frameId ?? 0, text || null);
+  if (error) {
+    const access = /permission|Cannot access/i.test(error);
+    throw new Error(
+      access
+        ? "Extension chưa có quyền trên trang này. Mở chrome://extensions → Anki DevOps Saver → Chi tiết → Quyền truy cập trang web: Trên tất cả các trang web."
+        : `Không mở được hộp thoại: ${error}`
+    );
+  }
   return true;
 }
 
@@ -127,7 +140,8 @@ async function handlePopupOpen({ mode }) {
     // chrome://, the Web Store, the PDF viewer: nothing can be shown there.
     throw new Error("Trang này không cho extension chạy. Hãy dán đoạn văn vào ô bên dưới.");
   }
-  await openDialog(tab.id, frameId, null, { mode: mode === "passage" ? "passage" : "" });
+  const error = await openDialog(tab.id, frameId, null, { mode: mode === "passage" ? "passage" : "" });
+  if (error) throw new Error(`Không mở được hộp thoại trên trang này: ${error}`);
   return true;
 }
 
