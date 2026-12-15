@@ -23,7 +23,8 @@ export async function renderQueue() {
   for (const item of q) {
     const li = document.createElement("li");
     const term = document.createElement("b");
-    term.textContent = item.term;
+    // A passage (0.23.0) is shown by its start.
+    term.textContent = item.kind === "passage" ? `📄 ${item.term.replace(/\s+/g, " ").slice(0, 70)}${item.term.length > 70 ? "…" : ""}` : item.term;
     const meta = document.createElement("span");
     meta.className = "hint";
     meta.textContent = ` – ${item.deck ? `📚 ${item.deck} · ` : ""}${new Date(item.savedAt).toLocaleString("vi-VN")}`;

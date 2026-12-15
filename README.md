@@ -1,11 +1,11 @@
 # Anki DevOps Saver
 
 Extension Chrome (Manifest V3) để lưu từ vựng kỹ thuật vào Anki trong lúc đọc tài liệu (K8s, OpenShift, cloud…).
-Xem video thì vẫn dùng eJOY bản free. Extension này chỉ làm việc "bôi đen → lưu".
+Xem video thì vẫn dùng eJOY bản free. Extension này làm việc "bôi đen → lưu", và dịch cả câu hoặc đoạn văn (0.23.0).
 
 ## Cách dùng
 
-1. Bôi đen thuật ngữ bằng chuột là **hộp thoại tự mở** (mặc định; đổi thành "hiện icon, bấm mới mở" hoặc "không làm gì" trong Options → Giao diện → **Khi bôi đen chữ**). Cũng mở được bằng chuột phải chọn **Lưu vào Anki** hoặc **Alt+Shift+T**. Chỉ bôi đen **một từ hoặc cụm từ ngắn** (tối đa 8 từ, 80 ký tự, không chứa dấu kết thúc câu): bôi đen cả câu hoặc đoạn văn thì thay vì hộp thoại sẽ hiện **thông báo "Đoạn bôi đen quá dài"**, không gửi gì cho AI. Hộp thoại không tự mở khi bôi đen cả câu, đoạn văn hoặc chữ trong ô nhập liệu; bôi đen bằng bàn phím (Shift + mũi tên) thì hiện icon nhỏ cạnh chữ thay vì tự mở.
+1. Bôi đen thuật ngữ bằng chuột là **hộp thoại tự mở** (mặc định; đổi thành "hiện icon, bấm mới mở" hoặc "không làm gì" trong Options → Giao diện → **Khi bôi đen từ hoặc cụm từ**). Cũng mở được bằng chuột phải chọn **Lưu vào Anki** hoặc **Alt+Shift+T**. Hộp thoại lưu từ dành cho **một từ hoặc cụm từ ngắn** (tối đa 8 từ, 80 ký tự, không chứa dấu kết thúc câu); bôi đen cả câu hoặc đoạn văn thì mở **hộp thoại dịch đoạn** (xem mục [Dịch đoạn văn](#dịch-đoạn-văn) bên dưới). Hộp thoại không tự mở khi bôi đen chữ trong ô nhập liệu; bôi đen bằng bàn phím (Shift + mũi tên) thì hiện icon nhỏ cạnh chữ thay vì tự mở.
 2. Hộp thoại tự chọn vị trí và cỡ theo độ dài chữ bôi đen: **1–2 từ** thì hộp cỡ vừa hiện **ngay dưới, lệch về bên phải** chữ, không che dòng chữ đang đọc (sát đáy màn hình thì lên phía trên chữ), **từ 3 từ trở lên** thì hộp to hơn hiện **giữa màn hình**. Hộp tự canh lại khi AI điền nội dung làm nó cao lên, không tràn khỏi màn hình. Trong hộp: thuật ngữ kèm phiên âm IPA, trạng thái Anki (*Anki sẵn sàng* / *Anki tắt · sẽ lưu tạm*), câu ngữ cảnh một dòng (bấm để xem cả câu). Nội dung chia 3 tab, tab nào có nội dung thì có chấm xanh:
    - **Nghĩa**: dòng loại từ kèm nghĩa ngắn, rồi ô **giải thích** (tối đa 2 câu, thêm 1 dòng ghi chú ngữ cảnh kỹ thuật như `Cloud: …` nếu có).
      - **Từ đơn**: mỗi dòng một từ loại, dòng đầu là loại đúng ngữ cảnh, vd `N: vết đánh dấu` / `V: đánh dấu`.
@@ -34,11 +34,30 @@ Thẻ gồm:
 
 > Hướng dẫn có ảnh chụp: [docs/huong-dan-su-dung.html](docs/huong-dan-su-dung.html) (mở bằng trình duyệt).
 
+## Dịch đoạn văn
+
+Bôi đen một câu hoặc đoạn văn (tối đa **1.500 ký tự**, khoảng 1–2 đoạn) để AI dịch sang tiếng Việt. Có 4 cách mở:
+
+1. **Nút "Dịch" cạnh chữ** (mặc định): bôi đen bằng chuột thì cạnh chữ hiện một nút nhỏ có logo và chữ **Dịch**, bấm vào mới dịch. Không tự mở vì người ta hay bôi đen đoạn văn chỉ để copy, và mỗi lần dịch là một lần gọi AI. Đổi trong Options → Giao diện → **Khi bôi đen câu hoặc đoạn văn**: nút bấm / tự mở / không làm gì. Ai đã đặt "Không làm gì" cho từ ở bản cũ thì mục này cũng là "Không làm gì".
+2. **Chuột phải → Dịch đoạn: "…"** (dòng **Lưu vào Anki** cũng mở hộp thoại dịch khi chữ bôi đen là đoạn văn).
+3. **Alt+Shift+T** tự nhận biết: từ hoặc cụm ngắn thì mở hộp thoại lưu từ, câu hoặc đoạn văn thì mở hộp thoại dịch.
+4. **Bấm icon extension** trên thanh công cụ: menu nhỏ có **📄 Dịch đoạn đang bôi đen**, **➕ Lưu từ đang bôi đen**, ô **dán đoạn văn** để dịch ngay trong menu (cho chữ không bôi đen được trên trang: trình xem PDF, trang `chrome://`, ứng dụng khác), **⚙️ Cài đặt** và số thẻ đang chờ. Trước đây bấm icon là mở trang Options.
+
+Hộp thoại dịch đoạn hiện to ở giữa màn hình, AI dịch ngay khi mở (cần API key Claude hoặc DeepSeek):
+
+- **Đoạn gốc** ở trên, các thuật ngữ được tô vàng (bấm để xem cả đoạn nếu dài).
+- **Bản dịch**: đầy đủ, sát nghĩa, giữ nguyên thuật ngữ kỹ thuật (pod, node, rollout…) và cách chia đoạn; có nút copy.
+- **Thuật ngữ trong đoạn**: 3–6 từ đáng học theo thứ tự xuất hiện, mỗi từ có pill loại từ, IPA, nghĩa ngắn, **🔊** (nếu có key OpenAI) và **➕ Lưu từ**. Bấm ➕ thì hộp thoại lưu từ quen thuộc mở cho từ đó, câu ngữ cảnh lấy từ đoạn văn, AI giải thích đầy đủ như khi bôi đen từ; đóng hoặc lưu xong thì quay lại bản dịch, từ đã lưu hiện **✓ Đã lưu**.
+- **✏️ Chỉnh sửa** để sửa bản dịch hoặc danh sách thuật ngữ; **✨ Dịch lại** để AI dịch lại.
+- **Lưu vào Anki** (tuỳ chọn, Ctrl+Enter): một thẻ với **mặt trước** là đoạn tiếng Anh (canh trái, thuật ngữ in đậm), **mặt sau** là bản dịch, danh sách thuật ngữ và link nguồn. Thẻ có thêm tag `passage`, không có âm thanh (không đọc cả đoạn). Có chọn deck 📚, Hoàn tác, và hàng đợi khi Anki tắt như thẻ từ.
+
+Không có API key thì hộp thoại vẫn mở, bạn tự nhập bản dịch. Bôi đen quá 1.500 ký tự thì hiện thông báo, không gửi gì cho AI. Trong menu của icon extension không có nút ➕ (hộp thoại lưu từ chỉ chạy trên trang web).
+
 ## Setup
 
 1. **Cài AnkiConnect:** trong Anki, Tools → Add-ons → Get Add-ons, nhập mã `2055492159`, rồi khởi động lại Anki.
 2. **Load extension:** xem [Cài extension vào Chrome](#cài-extension-vào-chrome) bên dưới.
-3. **Cho phép CORS (hay quên nhất):** bấm vào icon extension để mở trang Options (danh mục **Kết nối**). Copy origin `chrome-extension://...` hiển thị ở đó, thêm vào `webCorsOriginList` trong config AnkiConnect, rồi **restart Anki**. Thiếu bước này bạn sẽ gặp lỗi HTTP 403.
+3. **Cho phép CORS (hay quên nhất):** bấm vào icon extension rồi chọn **⚙️ Cài đặt** để mở trang Options (danh mục **Kết nối**). Copy origin `chrome-extension://...` hiển thị ở đó, thêm vào `webCorsOriginList` trong config AnkiConnect, rồi **restart Anki**. Thiếu bước này bạn sẽ gặp lỗi HTTP 403.
 
 Bấm **Kiểm tra kết nối Anki** ở danh mục **Kết nối**. Nếu Anki để giao diện tiếng Việt, tên note type và tên trường có thể khác `Basic / Front / Back`. Kết quả kiểm tra sẽ liệt kê các note type và trường đang có để bạn sửa cho khớp ở danh mục **Thẻ Anki**.
 
@@ -79,7 +98,7 @@ Lưu ý:
 
 ## Trang Options (cài đặt)
 
-Bấm icon extension (hoặc chuột phải icon → **Tùy chọn**) để mở. Menu bên trái chia theo danh mục:
+Bấm icon extension rồi chọn **⚙️ Cài đặt** (hoặc chuột phải icon → **Tùy chọn**) để mở. Menu bên trái chia theo danh mục:
 
 | Danh mục | Nội dung |
 |---|---|
@@ -104,7 +123,8 @@ Trang Options, danh mục **Giao diện**, chỉnh bằng thanh trượt và có
 | Chiều cao tối đa ô nghĩa / các ô nhỏ (từ loại, ví dụ, đồng/trái nghĩa) | 220px / 120px | 100–500px / 60–300px |
 | Thông báo "Đã lưu" tự tắt sau | 4 giây | 2–15 giây |
 | Giao diện | Tự động theo hệ thống | Tự động / Sáng / Tối |
-| Khi bôi đen chữ | Tự mở hộp thoại | **Tự mở hộp thoại** / **Hiện icon nhỏ cạnh chữ, bấm vào mới mở** / **Không làm gì** (chỉ mở bằng menu chuột phải hoặc Alt+Shift+T). Bật Tự giải thích hoặc Tự đọc thì mỗi lần bôi đen gọi API một lần. |
+| Khi bôi đen từ hoặc cụm từ | Tự mở hộp thoại | **Tự mở hộp thoại** / **Hiện icon nhỏ cạnh chữ, bấm vào mới mở** / **Không làm gì** (chỉ mở bằng menu chuột phải hoặc Alt+Shift+T). Bật Tự giải thích hoặc Tự đọc thì mỗi lần bôi đen gọi API một lần. |
+| Khi bôi đen câu hoặc đoạn văn | Nút "Dịch" | **Hiện nút nhỏ "Dịch" cạnh chữ, bấm vào mới dịch** / **Tự mở hộp thoại dịch đoạn** (mỗi lần bôi đen gọi AI một lần) / **Không làm gì** (dùng menu chuột phải, Alt+Shift+T hoặc icon extension). |
 | Nhớ vị trí đã kéo | tắt | Bật thì hộp thoại mở lại đúng chỗ kéo lần trước. Nút **Đặt lại vị trí** để quay về vị trí tự động (cạnh chữ hoặc giữa màn hình). |
 
 Bấm **Lưu cài đặt**, lần mở hộp thoại tiếp theo sẽ dùng giao diện mới. **Khôi phục mặc định** đưa mọi giá trị về như bảng trên (vẫn cần bấm Lưu).
@@ -149,28 +169,31 @@ Trong trang Options, danh mục **AI**: chọn nhà cung cấp, dán API key, r�
 | DeepSeek | `deepseek-flash` (mặc định), `deepseek-v4-pro` | Key tại platform.deepseek.com. Rẻ hơn ngoài giờ cao điểm. Extension tắt chế độ thinking để trả lời nhanh. |
 
 - Tuỳ chọn *Tự động giải thích* sẽ gọi AI ngay khi hộp thoại mở.
+- Dịch đoạn văn dùng cùng nhà cung cấp và model, gọi AI ngay khi mở hộp thoại dịch (mỗi lần mở là một lần gọi).
 - API key chỉ lưu trong `chrome.storage.local` trên máy và chỉ được gửi tới API của nhà cung cấp đang chọn.
 
 ## Cấu trúc
 
 ```
-manifest.json     # MV3, context menu, phím tắt Alt+Shift+T, icon, content script icon nổi
+manifest.json     # MV3, context menu, phím tắt Alt+Shift+T, icon, content script icon nổi, popup của icon
 icons/            # icon16/32/48/128.png + icon.svg, vẽ bằng make_icons.py (Python thuần)
 background.js     # service worker: mở hộp thoại, gọi AnkiConnect / AI
-content.js        # inject khi cần: lấy selection + câu ngữ cảnh, hiển thị hộp thoại
+content.js        # inject khi cần: lấy selection + câu ngữ cảnh, hiển thị hộp thoại lưu từ hoặc dịch đoạn
+popup.html/js     # menu khi bấm icon extension: dịch đoạn / lưu từ đang bôi đen, dán đoạn văn để dịch
 options.html      # trang cài đặt: menu danh mục + thanh Lưu
 options/          # code trang cài đặt, mỗi danh mục một file
   core.js         #   gắn ô [data-setting], theo dõi thay đổi, Lưu, chuyển danh mục
   connection.js ai.js voice.js appearance.js queue.js about.js
   main.js         #   điểm vào
-lib/selection-icon.js # content script trên mọi trang: bôi đen thì tự mở hộp thoại, hoặc hiện icon nhỏ cạnh chữ (theo cài đặt)
-lib/term.js       # kiểm tra chữ bôi đen: một từ / cụm ngắn, không phải câu hay đoạn văn
+lib/selection-icon.js # content script trên mọi trang: bôi đen thì tự mở hộp thoại, hoặc hiện icon / nút "Dịch" cạnh chữ (theo cài đặt)
+lib/term.js       # phân loại chữ bôi đen: từ / cụm ngắn hay câu, đoạn văn (tối đa 1.500 ký tự)
 lib/fields.js     # đọc các ô (câu ví dụ, dòng từ /IPA/ (loại) – nghĩa) cho thẻ đọc và mặt sau thẻ Anki
 lib/settings.js   # giá trị mặc định, giới hạn của các tuỳ chọn giao diện
 lib/dialog-ui.js  # CSS + markup hộp thoại, dùng chung cho trang web và bản xem trước ở Options
+lib/passage-ui.js # hộp thoại dịch đoạn: đoạn gốc, bản dịch, thuật ngữ (🔊, ➕), lưu thẻ đoạn văn
 lib/anki.js       # client AnkiConnect (API v6)
 lib/queue.js      # hàng đợi offline khi Anki chưa mở
-lib/prompt.js     # prompt giải thích dùng chung
+lib/prompt.js     # prompt giải thích từ và dịch đoạn, dùng chung cho mọi nhà cung cấp
 lib/claude.js     # gọi Claude Messages API
 lib/deepseek.js   # gọi DeepSeek Chat Completions API
 lib/tts.js        # gọi OpenAI TTS, cache âm thanh (Cache Storage), tên file mp3 cho Anki
@@ -181,7 +204,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ## Hạn chế
 
-- Không chạy trên `chrome://`, Chrome Web Store hay trình xem PDF tích hợp (Chrome chặn inject script ở đó).
+- Không chạy trên `chrome://`, Chrome Web Store hay trình xem PDF tích hợp (Chrome chặn inject script ở đó). Chữ ở những chỗ này dịch được bằng cách dán vào menu của icon extension.
 - Thẻ trùng thuật ngữ trong cùng deck sẽ bị AnkiConnect từ chối ("duplicate").
 
 ## Kết quả test (30/11 – 01/12/2026)
@@ -204,6 +227,7 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 | Sửa lỗi 🔊 im lặng với một số từ (0.19.1) | Đạt (04/12, node + Chrome headless, OpenAI và Anki giả lập) | 10 kiểm tra node: file im lặng đã lưu cho "Username" được bỏ và tạo lại một lần, lần sau lấy từ cache; từ bình thường không bị ảnh hưởng; OpenAI trả im lặng 2 lần → báo lỗi rõ (độ dài, độ to), không lưu cache, không phát; lưu thẻ không gắn file im lặng (cả chế độ tiết kiệm); trang phát bản cũ không đo được → phát bình thường. 7 kiểm tra đo âm thanh thật trên Chrome: tiếng nói → nghe được, im lặng, quá nhỏ (-48 dB), quá ngắn (0,05 s) → không nghe được, dữ liệu hỏng → để trình phát báo lỗi; giải mã quá 1,5 s → vẫn phát. Chưa thử với file mp3 thật của OpenAI cho "Username". |
 | Tự mở hộp thoại khi bôi đen (0.20.0) | Đạt (04/12, node + Chrome headless) | 22 kiểm tra trên trang thật với script chọn chữ thật: mặc định bôi đen bằng chuột một từ là hộp thoại mở ngay, không hiện icon; nhả chuột lần nữa trên cùng vùng chọn không mở lại; chọn từ khác thì mở cho từ đó; cụm 2 từ mở; cả câu/đoạn văn và chữ trong ô nhập liệu không mở; bôi đen bằng bàn phím hiện icon; nhả chuột bên trong hộp thoại không tính; đổi sang "icon" trong Options có tác dụng ngay; chế độ icon: bấm icon mới mở; chế độ tắt và cài đặt cũ "bỏ tick icon" → không làm gì. 16 kiểm tra node: manifest nạp term.js trước script chọn chữ, mặc định "popup", đổi cài đặt cũ đúng, Options có 3 lựa chọn. Chưa thử trên Chrome thật. |
 | Chọn deck trong popup (0.21.0) | Đạt (04/12, node + Chrome headless) | 26 kiểm tra trên hộp thoại thật (AnkiConnect giả lập): nút 📚 hiện deck lần trước (tên ngắn, tooltip tên đủ); danh sách lấy từ Anki, deck cha trước deck con, deck con thụt lề (deck con không có deck cha trong danh sách thì hiện tên đầy đủ), "＋ Deck mới…" luôn thấy ở cuối danh sách dài, deck đang chọn có ✓ và được focus; ↑/↓ chuyển, Esc chỉ đóng danh sách; chọn deck → nút đổi; "＋ Deck mới…" mở ô nhập bắt đầu bằng deck cha, Esc huỷ, tên rỗng bị từ chối, Enter chọn deck mới (tên được làm gọn) và deck mới nằm đúng chỗ trong danh sách; chip "Đã có ở Linux" / "Đã có trong deck này"; Ctrl+Enter gửi deck, thông báo "Đã lưu … vào Terraform"; Anki tắt: vẫn chọn được deck đã nhớ, thẻ chờ vào đúng deck; lưu trùng → báo rõ tên deck. 32 kiểm tra node: addNote/createDeck dùng deck đã chọn, nhớ deck lần trước và quên khi đổi deck mặc định trong Options, danh sách deck lưu lại khi Anki tắt, tìm thẻ trùng (escape ký tự đặc biệt của Anki), hàng đợi giữ deck, thẻ chờ từ bản cũ vào deck mặc định. Chưa thử trên Chrome và Anki thật. |
+| Dịch đoạn văn (0.23.0) | Đạt (15/12, node + Chrome headless, AI và Anki giả lập) | 49 kiểm tra node: phân biệt từ / đoạn văn, giữ chia đoạn, giới hạn 1.500 ký tự (từ chối trước khi gọi AI); Claude và DeepSeek được gọi với prompt và schema dịch, câu trả lời không phải JSON vẫn dùng được; tìm thuật ngữ trong đoạn (không phân biệt hoa thường, dạng chia `evicts`, cụm có nhiều khoảng trắng, không khớp giữa từ); menu chuột phải có "Dịch đoạn"; thẻ đoạn văn: mặt trước canh trái, thuật ngữ in đậm, mặt sau bản dịch + thuật ngữ đúng thứ tự + link nguồn, tag `passage`, không gửi đoạn văn cho TTS, escape HTML; Anki tắt → vào hàng đợi giữ đủ bản dịch, không trùng, đồng bộ lại đúng; thẻ từ không đổi; cài đặt nút "Dịch" mặc định và theo cài đặt cũ. 42 kiểm tra trên trang thật (script content + icon nổi thật): hai đoạn văn → hộp thoại dịch giữa màn hình, "Đang dịch…", gửi đoạn có giữ chia đoạn, bản dịch, 5 thuật ngữ tô trong đoạn gốc, 🔊 đọc thuật ngữ; ➕ mở hộp thoại lưu từ với câu ngữ cảnh từ đoạn văn, AI tự giải thích, ✕ quay lại bản dịch, lưu từ → ✓ Đã lưu; sửa thuật ngữ → tô lại; lưu đoạn văn, Hoàn tác; một từ vẫn mở hộp thoại lưu từ; "Dịch đoạn" trên một từ → dịch; không có key → gợi ý tự nhập, không lưu khi chưa có bản dịch, Esc đóng; quá 1.500 ký tự → thông báo; nút "Dịch" hiện cạnh đoạn bôi đen, không tự mở, từ vẫn tự mở, chế độ tự mở / tắt. Menu icon extension (trang popup thật, API giả lập): dán đoạn → dịch, không có ➕, hiện số thẻ chờ. Chưa gọi API Claude/DeepSeek thật, chưa thử trên Chrome và Anki thật. |
 | IPA trên mặt trước (0.22.0) | Đạt (05/12, node + ảnh xem trước) | 10 kiểm tra node: mặt trước thành `taint /teɪnt/` (IPA chữ nhỏ, nhạt), không có IPA thì chỉ có thuật ngữ như cũ, escape HTML, IPA không còn ở mặt sau, 🔊 mở đầu mặt sau ngay trên mục Nghĩa (không còn dòng riêng giữa hai vạch kẻ), thẻ trong hàng đợi cũng vậy, tìm thẻ trùng khớp cả mặt trước kiểu cũ lẫn kiểu mới. Chạy lại test cũ (deck, nghĩa, tab, giọng đọc, hàng đợi) đều đạt. Chưa thử trong Anki thật. |
 | Icon extension + icon nổi khi bôi đen (0.16.0) | Đạt (03/12, node + Chrome headless) | 25 kiểm tra: 4 file PNG đúng cỡ 16/32/48/128, khai báo icon và content script trong manifest; bấm icon mở hộp thoại đúng tab và frame với chữ đã bôi đen; icon hiện ngay sau cuối chữ bôi đen, bấm vào không làm mất vùng bôi đen, ẩn khi bấm chỗ khác, khi bỏ bôi đen, khi bôi đen đoạn dài, trong ô nhập liệu, khi hộp thoại đang mở, khi tắt trong Options. Chưa thử trên Chrome thật. |
 | Tab Họ từ (0.15.0) | Đạt (03/12, node + Chrome headless, AI giả lập) | 14 kiểm tra: schema bắt buộc `family`, loại từ chỉ N/V/Adj/Adv; mỗi dòng `từ /IPA/ (loại) – nghĩa`, thiếu IPA vẫn gọn, tên loại đầy đủ đổi sang viết tắt; câu trả lời bản cũ không có `family` vẫn đọc được; mặt sau thẻ có mục Họ từ sau Đồng/Trái nghĩa; hàng đợi offline giữ trường mới; hộp thoại có tab Họ từ, AI điền và Lưu gửi đi. Chưa gọi API thật. |
@@ -217,15 +241,11 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 
 ## Việc cần làm
 
-- [ ] **Dịch đoạn văn** (tham khảo cửa sổ dịch đoạn của eJOY). Hiện bôi đen cả câu/đoạn chỉ báo "quá dài" (0.16.1).
-  - Bôi đen một câu hoặc đoạn thì mở chế độ dịch: AI dịch đầy đủ, sát nghĩa sang tiếng Việt, giữ nguyên thuật ngữ kỹ thuật (service account, cluster, API…).
-  - Kèm danh sách 3–6 thuật ngữ đáng học trong đoạn, mỗi từ có IPA và nghĩa ngắn.
-  - Hộp thoại riêng: ô Bản dịch và ô Thuật ngữ trong đoạn, bỏ các tab Từ loại, Đồng/Trái nghĩa, Họ từ.
-  - Lưu vào Anki tuỳ chọn: mặt trước đoạn tiếng Anh, mặt sau bản dịch và danh sách thuật ngữ.
-  - Nới giới hạn icon nổi (hiện 120 ký tự) để dùng được cho đoạn văn.
+Chưa có việc nào trong danh sách.
 
 ### Đã làm
 
+- [x] **Dịch đoạn văn** (tham khảo eJOY): bôi đen câu hoặc đoạn (tối đa 1.500 ký tự) → bản dịch tiếng Việt + 3–6 thuật ngữ có IPA, 🔊, ➕ lưu từng từ; lưu cả đoạn thành thẻ Anki tuỳ chọn. Mở bằng nút "Dịch" cạnh chữ, chuột phải, Alt+Shift+T, hoặc menu mới của icon extension (có ô dán đoạn văn) (0.23.0).
 - [x] Thẻ Anki: thuật ngữ và IPA chung một dòng ở mặt trước (`taint /teɪnt/`) (0.22.0).
 - [x] Chọn deck ngay trong popup (nút 📚): danh sách deck từ Anki, tạo deck mới, nhớ deck lần trước, báo khi từ đã có ở deck khác (0.21.0).
 - [x] Bôi đen chữ là tự mở hộp thoại; chọn trong Options → Giao diện: tự mở / hiện icon / không làm gì (0.20.0).
@@ -255,6 +275,15 @@ anki-devops-saver.zip  # bản đóng gói để copy sang máy chạy Chrome
 - [x] Cập nhật hướng dẫn có ảnh `docs/huong-dan-su-dung.html` cho bản 0.4.0.
 
 ## Lịch sử thay đổi
+
+- **0.23.0**
+  - **Dịch đoạn văn**: bôi đen một câu hoặc đoạn văn (tối đa 1.500 ký tự) thì AI dịch đầy đủ sang tiếng Việt, giữ nguyên thuật ngữ kỹ thuật và cách chia đoạn, kèm 3–6 thuật ngữ đáng học (loại từ, IPA, nghĩa ngắn). Trước đây chỉ báo "Đoạn bôi đen quá dài".
+  - Hộp thoại dịch riêng, to ở giữa màn hình: đoạn gốc có tô thuật ngữ, bản dịch có nút copy, danh sách thuật ngữ có 🔊 và **➕ Lưu từ** (mở hộp thoại lưu từ cho từ đó, câu ngữ cảnh lấy từ đoạn, đóng thì quay lại bản dịch). ✏️ sửa, ✨ Dịch lại.
+  - **Lưu đoạn văn vào Anki** (tuỳ chọn): mặt trước đoạn tiếng Anh, thuật ngữ in đậm; mặt sau bản dịch và thuật ngữ; tag `passage`; không có âm thanh. Chọn deck, Hoàn tác, hàng đợi khi Anki tắt như thẻ từ.
+  - 4 cách mở: nút nhỏ **Dịch** cạnh đoạn bôi đen (mặc định, không tự mở vì mỗi lần dịch tốn một lần gọi AI), chuột phải **Dịch đoạn**, **Alt+Shift+T** (tự nhận biết từ hay đoạn), và **menu mới khi bấm icon extension**.
+  - **Bấm icon extension giờ mở menu nhỏ** thay vì trang Options: dịch đoạn / lưu từ đang bôi đen, ô dán đoạn văn để dịch ngay trong menu (dùng cho PDF, trang `chrome://`…), nút ⚙️ Cài đặt, số thẻ đang chờ.
+  - Options → Giao diện: mục mới **Khi bôi đen câu hoặc đoạn văn** (nút bấm / tự mở / không làm gì); mục cũ đổi tên thành **Khi bôi đen từ hoặc cụm từ**. Ai đã tắt icon ở bản cũ thì nút Dịch cũng tắt.
+  - Danh mục Hàng đợi hiện thẻ đoạn văn bằng 📄 và phần đầu đoạn.
 
 - **0.22.0**
   - **Thuật ngữ và IPA chung một dòng ở mặt trước thẻ**: `taint /teɪnt/`, IPA chữ nhỏ và nhạt hơn. Trước đây IPA là dòng đầu của mặt sau nên khi lật thẻ thấy hai dòng tách nhau.

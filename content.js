@@ -5,7 +5,11 @@
   window.__ankiDevopsSaverLoaded = true;
 
   const GAP = 8;
+  const HOST_ID = "anki-devops-saver-host";
+  // The passage dialog while a word dialog opened from its ➕ is shown (it comes back after).
+  const PARKED_ID = "anki-devops-saver-parked";
   const UI = globalThis.__ankiDialogUI; // lib/dialog-ui.js, injected just before this file
+  const PUI = globalThis.__ankiPassageUI; // lib/passage-ui.js
   // Fallback if background.js sent no ui (should not happen).
   const UI_FALLBACK = {
     popupWidth: 340, fontSize: 14, noteMaxHeight: 220, exampleMaxHeight: 120,
@@ -162,7 +166,7 @@
   function showNotice(text, rect, uiIn) {
     const ui = { ...UI_FALLBACK, ...uiIn };
     const host = document.createElement("div");
-    host.id = "anki-devops-saver-host";
+    host.id = HOST_ID;
     host.style.cssText = "all:initial;position:fixed;z-index:2147483647;top:-9999px;left:0;";
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${UI.STYLE}</style>`;
@@ -187,15 +191,29 @@
     setTimeout(close, Math.max(ui.toastSeconds, 8) * 1000);
   }
 
-  function openDialog({ selectionText, autoExplain, canExplain, canSpeak, autoSpeak, fields, deck, decks, ui: uiIn }) {
-    document.getElementById("anki-devops-saver-host")?.remove();
-    const { term, sentence, rect } = getSelectionInfo(selectionText);
+  // The selection with its paragraphs (getSelectionInfo collapses all whitespace).
+  const passageText = (fallbackText) => cleanPassage(window.getSelection()?.toString() || fallbackText || "");
+
+  // msg: from background.js ("open-dialog"), or built by openPassage for a word's ➕, which adds
+  // word / sentence / rect / prefill (IPA, meaning from the translation) / onClose / onSaved.
+  // mode "passage" (right-click "Dịch đoạn", popup) always opens the translation; otherwise a
+  // sentence or passage gets it and a word or short phrase gets the word dialog.
+  function openDialog(msg) {
+    const { selectionText, mode, word, autoExplain, canExplain, canSpeak, autoSpeak, fields, deck, decks, ui: uiIn } = msg;
+    document.getElementById(HOST_ID)?.remove();
+    if (!word) document.getElementById(PARKED_ID)?.remove(); // a new selection: the old passage is done
+    const { term, sentence, rect } = word ? { term: word, sentence: msg.sentence || "", rect: msg.rect || null } : getSelectionInfo(selectionText);
+    if (!word && (mode === "passage" || isPassage(term))) {
+      const text = passageText(selectionText);
+      const problem = passageProblem(text);
+      return problem ? showNotice(problem, rect, uiIn) : openPassage(msg, text, rect);
+    }
     const problem = termProblem(term);
     if (problem) return showNotice(problem, rect, uiIn);
     const { wide, ui } = layoutFor(term, { ...UI_FALLBACK, ...uiIn });
 
     const host = document.createElement("div");
-    host.id = "anki-devops-saver-host";
+    host.id = HOST_ID;
     host.style.cssText = "all:initial;position:fixed;z-index:2147483647;top:-9999px;left:0;";
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = UI.dialogMarkup();
@@ -255,10 +273,12 @@
 
     let closed = false;
     const close = () => {
+      if (closed) return;
       closed = true;
       sizeWatch.disconnect();
       removeEventListener("resize", relayout);
       host.remove();
+      msg.onClose?.(); // back to the passage it was opened from
     };
     const setStatus = (text) => {
       status.textContent = text;
@@ -286,6 +306,16 @@
 
     // 📚 Deck for this card: starts at the deck saved to last time (background.js remembers it).
     const picker = UI.setupDeckPicker(root, { deck, decks: decks || [], onChange: () => showChip() });
+
+    // Opened with ➕ from a passage: start from what the translation already says about the word.
+    // The meaning only without AI (with AI the explanation fills every sense).
+    if (msg.prefill) {
+      if (msg.prefill.ipa) ipa.value = msg.prefill.ipa;
+      if (!canExplain && msg.prefill.pos) pos.value = msg.prefill.pos;
+      fitIpa();
+      tabs.refreshDots();
+      panes.renderAll();
+    }
     let ankiState = null; // answer of "anki-status"
     let dupDecks = []; // decks that already have this term
 
@@ -414,6 +444,7 @@
         return;
       }
       const r = res.result;
+      msg.onSaved?.();
       const into = r.deckName ? ` vào ${deckLeaf(r.deckName)}` : "";
       if (r.queued) {
         showToast({ icon: "⏱", cls: "warn", text: `Anki tắt · đã lưu tạm “${term}”${into} (${r.pending} thẻ chờ)`, undo: { queueId: r.queueId } });
@@ -471,5 +502,109 @@
     box.focus({ preventScroll: true });
     if (autoSpeak && canSpeak && !closed) speak(termSpeak);
     if (autoExplain && canExplain && !closed) explain();
+  }
+
+  // ---- Passage translation (lib/passage-ui.js): a large box in the middle of the screen ----
+  function openPassage(msg, text, rect) {
+    const base = { ...UI_FALLBACK, ...msg.ui };
+    const width = Math.min(720, Math.max(520, Math.round(base.popupWidth * 1.7)));
+    const ui = { ...base, popupWidth: width };
+    const host = document.createElement("div");
+    host.id = HOST_ID;
+    host.style.cssText = "all:initial;position:fixed;z-index:2147483647;top:-9999px;left:0;";
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = PUI.passageMarkup();
+    UI.applyUi(host, ui);
+    document.documentElement.appendChild(host);
+    const box = root.querySelector(".box");
+
+    let moved = false;
+    let shown = box;
+    const relayout = () => {
+      if (!moved && host.isConnected && host.style.display !== "none") {
+        place(host, shown, rect, shown === box ? width : base.popupWidth, shown === box);
+      }
+    };
+    const sizeWatch = new ResizeObserver(relayout);
+    sizeWatch.observe(box);
+    addEventListener("resize", relayout);
+    makeDraggable(host, box, () => (moved = true));
+
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      sizeWatch.disconnect();
+      removeEventListener("resize", relayout);
+      host.remove();
+    };
+
+    // ➕ on a term: the passage steps aside for the usual word dialog and comes back when it closes.
+    function addWord(w) {
+      host.id = PARKED_ID;
+      host.style.display = "none";
+      openDialog({
+        ...msg,
+        mode: "",
+        word: w.word,
+        sentence: w.sentence,
+        rect: w.rect,
+        prefill: { ipa: w.ipa, pos: w.meaning ? `${w.pos ? w.pos + ": " : ""}${w.meaning}` : "" },
+        autoExplain: msg.canExplain, // the word gets its full explanation
+        autoSpeak: false,
+        onSaved: w.markSaved,
+        onClose: () => {
+          if (closed || !host.isConnected || document.getElementById(HOST_ID)) return;
+          host.id = HOST_ID;
+          host.style.display = "";
+          relayout();
+          box.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    function showSaved(r) {
+      const into = r.deckName ? ` vào ${deckLeaf(r.deckName)}` : "";
+      const text = r.queued ? `Anki tắt · đã lưu tạm đoạn văn${into} (${r.pending} thẻ chờ)` : `Đã lưu đoạn văn${into}`;
+      const { toast, ico, msg: m, undoBtn, x } = UI.toastElement({ icon: r.queued ? "⏱" : "✓", cls: r.queued ? "warn" : "ok", text });
+      box.replaceWith(toast);
+      sizeWatch.disconnect();
+      shown = toast;
+      sizeWatch.observe(toast);
+      relayout();
+      makeDraggable(host, toast, () => (moved = true));
+      const toastMs = base.toastSeconds * 1000;
+      let timer = setTimeout(close, toastMs);
+      toast.addEventListener("mouseenter", () => clearTimeout(timer));
+      toast.addEventListener("mouseleave", () => (timer = setTimeout(close, 2000)));
+      x.addEventListener("click", close);
+      undoBtn.addEventListener("click", async () => {
+        clearTimeout(timer);
+        undoBtn.remove();
+        m.textContent = "Đang hoàn tác…";
+        const res = await send({ type: "undo", ...(r.queued ? { queueId: r.queueId } : { noteId: r.noteId }) });
+        m.textContent = res?.ok ? "Đã hoàn tác thẻ đoạn văn" : res?.error || "Không hoàn tác được";
+        ico.textContent = res?.ok ? "↺" : "!";
+        timer = setTimeout(close, res?.ok ? 1500 : toastMs);
+      });
+    }
+
+    PUI.setupPassage(root, {
+      text,
+      canExplain: msg.canExplain,
+      canSpeak: msg.canSpeak,
+      deck: msg.deck,
+      decks: msg.decks,
+      send,
+      url: location.href,
+      title: document.title,
+      maxHeight: { translation: Math.round(ui.noteMaxHeight * 1.4), terms: Math.round(ui.exampleMaxHeight * 1.4) },
+      onAddWord: addWord,
+      onSaved: showSaved,
+      onClose: close,
+      onResize: relayout
+    });
+    relayout();
+    box.focus({ preventScroll: true });
   }
 })();

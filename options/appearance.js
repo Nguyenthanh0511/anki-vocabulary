@@ -82,6 +82,7 @@ $("resetUi").addEventListener("click", () => {
   $("theme").value = DEFAULT_SETTINGS.theme;
   $("rememberPosition").checked = DEFAULT_SETTINGS.rememberPosition;
   $("selectionMode").value = DEFAULT_SETTINGS.selectionMode;
+  $("passageMode").value = DEFAULT_SETTINGS.passageMode;
   notifyChange();
 });
 

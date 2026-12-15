@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Anki DevOps Saver</title>
+<style>
+  :root{color-scheme:light}
+  body{width:380px;margin:0;font:13px/1.45 system-ui,sans-serif;color:#1f2328;background:#fff}
+  body.dark{color-scheme:dark;color:#e6edf3;background:#0d1117}
+  header{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;font-weight:600;font-size:14px}
+  header img{width:20px;height:20px}
+  main{padding:0 12px 8px}
+  .act{display:flex;flex-direction:column;gap:6px}
+  .act button{font:inherit;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid #d0d7de;background:#f6f8fa;color:inherit;cursor:pointer}
+  .act button:hover{border-color:#1f6feb}
+  .act small{display:block;color:#57606a;font-size:11.5px}
+  body.dark .act button{background:#161b22;border-color:#30363d}
+  body.dark .act small,body.dark label,body.dark .count{color:#8b949e}
+  .err{margin:6px 0 0;color:#cf222e;font-size:12px}
+  .err:empty{display:none}
+  hr{border:0;border-top:1px solid #d0d7de;margin:10px 0}
+  body.dark hr{border-color:#30363d}
+  label{display:block;color:#57606a;font-size:12px;margin-bottom:4px}
+  textarea{box-sizing:border-box;width:100%;min-height:76px;max-height:180px;font:inherit;padding:6px 8px;border:1px solid #d0d7de;
+    border-radius:6px;resize:vertical;color:inherit;background:transparent}
+  textarea:focus{outline:2px solid #1f6feb55;border-color:#1f6feb}
+  body.dark textarea{border-color:#30363d}
+  .row{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .count{flex:1;color:#8c959f;font-size:12px}
+  .count.over{color:#cf222e}
+  .primary{font:inherit;padding:5px 16px;border-radius:6px;border:1px solid #1f6feb;background:#1f6feb;color:#fff;cursor:pointer}
+  .primary:disabled{opacity:.55;cursor:default}
+  #result{margin-top:10px}
+  #result:empty{display:none}
+  footer{display:flex;gap:4px;align-items:center;padding:6px 8px 8px;border-top:1px solid #d0d7de}
+  body.dark footer{border-color:#30363d}
+  footer button{font:inherit;font-size:12px;border:0;background:none;color:#0969da;cursor:pointer;padding:3px 6px;border-radius:5px}
+  footer button:hover{background:#f3f4f6}
+  body.dark footer button{color:#58a6ff}
+  body.dark footer button:hover{background:#21262d}
+  footer .sp{flex:1}
+</style>
+</head>
+<body>
+  <header><img src="icons/icon32.png" alt=""> Anki DevOps Saver</header>
+  <main>
+    <div class="act">
+      <button id="passage" type="button">📄 Dịch đoạn đang bôi đen<small>Câu hoặc đoạn văn trên trang đang mở</small></button>
+      <button id="word" type="button">➕ Lưu từ đang bôi đen<small>Một từ hoặc cụm từ ngắn</small></button>
+    </div>
+    <p class="err" id="openErr"></p>
+    <hr>
+    <label for="paste">Hoặc dán đoạn văn vào đây (PDF, ảnh, tin nhắn…)</label>
+    <textarea id="paste" spellcheck="false" placeholder="Dán câu hoặc đoạn văn tiếng Anh"></textarea>
+    <div class="row"><span class="count" id="count"></span><button class="primary" id="go" type="button" title="Ctrl+Enter">Dịch</button></div>
+    <p class="err" id="pasteErr"></p>
+    <div id="result"></div>
+  </main>
+  <footer>
+    <button id="options" type="button">⚙️ Cài đặt</button>
+    <span class="sp"></span>
+    <button id="queue" type="button" hidden></button>
+  </footer>
+  <script src="lib/settings.js"></script>
+  <script src="lib/term.js"></script>
+  <script src="lib/fields.js"></script>
+  <script src="lib/dialog-ui.js"></script>
+  <script src="lib/passage-ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

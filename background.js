@@ -4,13 +4,13 @@ importScripts(
 );
 
 const MENU_ID = "save-to-anki";
+const TRANSLATE_MENU_ID = "translate-passage";
 const FLUSH_ALARM = "flush-queue";
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({
-    id: MENU_ID,
-    title: "Lưu vào Anki: \"%s\"",
-    contexts: ["selection"]
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: MENU_ID, title: "Lưu vào Anki: \"%s\"", contexts: ["selection"] });
+    chrome.contextMenus.create({ id: TRANSLATE_MENU_ID, title: "Dịch đoạn: \"%s\"", contexts: ["selection"] });
   });
   startQueueWatcher();
 });
@@ -31,10 +31,12 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   if ((await getQueue()).length) await flushQueue().catch(() => {});
 });
 
+// "Lưu vào Anki" opens the dialog that fits the selection (a word, or the translation for a
+// passage); "Dịch đoạn" always opens the translation.
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId === MENU_ID && tab?.id != null) {
-    openDialog(tab.id, info.frameId ?? 0, info.selectionText);
-  }
+  if (tab?.id == null) return;
+  if (info.menuItemId === MENU_ID) openDialog(tab.id, info.frameId ?? 0, info.selectionText);
+  if (info.menuItemId === TRANSLATE_MENU_ID) openDialog(tab.id, info.frameId ?? 0, info.selectionText, { mode: "passage" });
 });
 
 chrome.commands.onCommand.addListener(async (command, tab) => {
@@ -43,45 +45,46 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   if (target?.id != null) openDialog(target.id, 0, null);
 });
 
-chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+// The toolbar button opens popup.html (manifest "default_popup"), not the Options page.
 
-async function openDialog(tabId, frameId, selectionText) {
+// mode: "passage" forces the translation dialog; otherwise content.js picks it by the selection.
+async function openDialog(tabId, frameId, selectionText, { mode = "" } = {}) {
   try {
     await chrome.scripting.executeScript({
       target: { tabId, frameIds: [frameId] },
-      files: ["lib/term.js", "lib/fields.js", "lib/dialog-ui.js", "content.js"]
+      files: ["lib/term.js", "lib/fields.js", "lib/dialog-ui.js", "lib/passage-ui.js", "content.js"]
     });
-    const settings = await loadSettings();
-    const ui = uiSettings(settings);
-    const { deck, decks } = await deckChoice(settings);
-    if (ui.rememberPosition) {
-      ui.position = (await chrome.storage.local.get("popupPosition")).popupPosition || null;
+    const context = await handleDialogContext();
+    if (context.ui.rememberPosition) {
+      context.ui.position = (await chrome.storage.local.get("popupPosition")).popupPosition || null;
     }
-    await chrome.tabs.sendMessage(
-      tabId,
-      {
-        type: "open-dialog",
-        selectionText,
-        autoExplain: settings.autoExplain && !!activeApiKey(settings),
-        canExplain: !!activeApiKey(settings),
-        canSpeak: !!settings.openaiApiKey,
-        autoSpeak: settings.ttsAutoPlay && !!settings.openaiApiKey,
-        fields: { back: settings.backField, extra: extraFieldOf(settings) },
-        deck,
-        decks,
-        ui
-      },
-      { frameId }
-    );
+    await chrome.tabs.sendMessage(tabId, { type: "open-dialog", selectionText, mode, ...context }, { frameId });
   } catch (e) {
     // Pages like chrome://, the Web Store or PDF viewer cannot be scripted.
     console.warn("Không mở được hộp thoại trên trang này:", e);
   }
 }
 
+// What a dialog needs to know: keys set, Anki fields, decks, look. Also asked by popup.js.
+async function handleDialogContext() {
+  const settings = await loadSettings();
+  const { deck, decks } = await deckChoice(settings);
+  return {
+    autoExplain: settings.autoExplain && !!activeApiKey(settings),
+    canExplain: !!activeApiKey(settings),
+    canSpeak: !!settings.openaiApiKey,
+    autoSpeak: settings.ttsAutoPlay && !!settings.openaiApiKey,
+    fields: { back: settings.backField, extra: extraFieldOf(settings) },
+    deck,
+    decks,
+    ui: uiSettings(settings)
+  };
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   const handlers = {
     explain: handleExplain,
+    translate: handleTranslate,
     save: handleSave,
     "queue-list": () => getQueue(),
     "queue-flush": () => flushQueue(),
@@ -89,7 +92,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     "anki-status": handleAnkiStatus,
     undo: handleUndo,
     speak: handleSpeak,
-    "open-from-icon": handleIconClick
+    "open-from-icon": handleIconClick,
+    "popup-open": handlePopupOpen,
+    "dialog-context": handleDialogContext
   };
   const handler = handlers[msg?.type];
   if (!handler) return false;
@@ -104,6 +109,39 @@ async function handleIconClick({ text }, sender) {
   if (sender?.tab?.id == null) return false;
   await openDialog(sender.tab.id, sender.frameId ?? 0, text || null);
   return true;
+}
+
+// Popup buttons "Dịch đoạn đang bôi đen" / "Lưu từ đang bôi đen" (mode "passage" / "word"):
+// the frame of the active tab that holds the selection gets the dialog.
+async function handlePopupOpen({ mode }) {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id == null) throw new Error("Không tìm thấy tab đang mở.");
+  let frameId = 0;
+  try {
+    const found = await chrome.scripting.executeScript({
+      target: { tabId: tab.id, allFrames: true },
+      func: () => String(getSelection?.() || "").trim().length
+    });
+    frameId = found.find((f) => f.result > 0)?.frameId ?? 0;
+  } catch {
+    // chrome://, the Web Store, the PDF viewer: nothing can be shown there.
+    throw new Error("Trang này không cho extension chạy. Hãy dán đoạn văn vào ô bên dưới.");
+  }
+  await openDialog(tab.id, frameId, null, { mode: mode === "passage" ? "passage" : "" });
+  return true;
+}
+
+// A sentence or passage (up to PASSAGE_MAX_CHARS, lib/term.js) → { translation, terms }.
+async function handleTranslate({ text }) {
+  const problem = passageProblem(text);
+  if (problem) throw new Error(problem);
+  const passage = cleanPassage(text);
+  const s = await loadSettings();
+  const answer =
+    s.provider === "deepseek"
+      ? await translateWithDeepSeek({ apiKey: s.deepseekApiKey, model: s.deepseekModel, text: passage })
+      : await translateWithClaude({ apiKey: s.anthropicApiKey, model: s.claudeModel, text: passage });
+  return parseTranslate(answer);
 }
 
 async function handleExplain({ term, sentence }) {
@@ -242,7 +280,7 @@ const makesSounds = (s) => s.ttsSaveMode !== "heard" && !!s.openaiApiKey;
 
 // Will this card get a sound? Only peeks at the cache, counts nothing.
 async function wantsSounds(s, card) {
-  if (!s.ttsSaveToCard) return false;
+  if (!s.ttsSaveToCard || card.kind === "passage") return false; // a passage is never read aloud
   const texts = soundTexts(card);
   if (texts.length && makesSounds(s)) return true;
   for (const [, text] of texts) if (await ttsCached(ttsOpts(s, text), { count: false })) return true;
@@ -299,11 +337,12 @@ async function addCardToAnki(s, card) {
   const host = hostTag(url);
   if (host) tags.push(`src::${host}`);
 
-  const extra = extraFieldOf(s);
-  const fields = {
-    [s.frontField]: frontHtml(card),
-    [s.backField]: buildBack(card, {}, { split: !!extra })
-  };
+  const passage = card.kind === "passage";
+  if (passage) tags.push("passage");
+  const extra = passage ? "" : extraFieldOf(s);
+  const fields = passage
+    ? { [s.frontField]: passageFrontHtml(card), [s.backField]: passageBackHtml(card) }
+    : { [s.frontField]: frontHtml(card), [s.backField]: buildBack(card, {}, { split: !!extra }) };
   if (extra) fields[extra] = buildExtra(card);
   const noteId = await ankiInvoke(s.ankiUrl, "addNote", {
     note: {
@@ -324,6 +363,26 @@ function frontHtml({ term, ipa }) {
   const i = String(ipa || "").trim();
   const t = escapeHtml(term);
   return i ? `${t} <span style="font-weight:normal;opacity:.65;font-size:.8em">${escapeHtml(i)}</span>` : t;
+}
+
+// ---- Passage cards (0.23.0): the English passage on the front, translation + terms on the back ----
+const termWords = (terms) => parseWordLines(terms).map((w) => w.word);
+
+// Left-aligned (the Basic template centres), the terms in bold so they stand out when reviewing.
+function passageFrontHtml({ term, terms }) {
+  const html = termPieces(cleanPassage(term), termWords(terms))
+    .map((p) => (p.hit ? `<b>${escapeHtml(p.text)}</b>` : escapeHtml(p.text)))
+    .join("")
+    .replace(/\n/g, "<br>");
+  return `<div style="text-align:left;font-size:.85em;line-height:1.5">${html}</div>`;
+}
+
+function passageBackHtml({ translation, terms, url, title }) {
+  const parts = [];
+  if (translation?.trim()) parts.push(sectionHead("Bản dịch") + `<div style="text-align:left;line-height:1.5">${linesHtml(translation)}</div>`);
+  if (terms?.trim()) parts.push(sectionHead("Thuật ngữ trong đoạn") + `<div style="text-align:left">${wordListHtml(terms, { pills: true, sort: false })}</div>`);
+  if (url) parts.push(`<small><a href="${escapeHtml(url)}">${escapeHtml(title || hostTag(url) || url)}</a></small>`);
+  return parts.join("<hr>");
 }
 
 function hostTag(url) {
@@ -383,9 +442,10 @@ function exampleHtml(example, termHtml, sound) {
 }
 
 // Synonyms / antonyms / word family lines → word in bold, IPA muted, meaning; family with POS pills.
-function wordListHtml(text, { pills = false } = {}) {
+// sort: word family order N → V → Adj → Adv (passage terms keep the order of the passage).
+function wordListHtml(text, { pills = false, sort = pills } = {}) {
   const words = parseWordLines(text);
-  return (pills ? sortFamily(words) : words)
+  return (sort ? sortFamily(words) : words)
     .map(({ word, ipa, pos, meaning }) => {
       const pill = pills && pos ? pillHtml(pos) : "";
       const ipaHtml = ipa ? ` <span style="opacity:.6">${escapeHtml(ipa)}</span>` : "";
